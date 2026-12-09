@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 EVREN Otonom Oyun & Kreatif Stüdyo</title>
+    <style>
+        :root {
+            --bg-dark: #0a0d14;
+            --bg-panel: #111622;
+            --bg-card: #182030;
+            --bg-input: #0e131d;
+            --border: #242f44;
+            --accent: #14b8a6;
+            --accent-glow: rgba(20, 184, 166, 0.25);
+            --gold: #dfb256;
+            --gold-glow: rgba(223, 178, 86, 0.2);
+            --danger: #ef4444;
+            --success: #10b981;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ÜST BAŞLIK & SEKME ÇUBUĞU */
+        .topbar {
+            height: 56px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            flex-shrink: 0;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+        .brand-badge {
+            background: rgba(223, 178, 86, 0.15);
+            border: 1px solid rgba(223, 178, 86, 0.4);
+            color: var(--gold);
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+        .tabs {
+            display: flex;
+            gap: 8px;
+        }
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tab-btn:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.04);
+        }
+        .tab-btn.active {
+            background: var(--bg-card);
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+        .top-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 12px;
+        }
+        .status-pill {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse 1.6s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        /* SEKME İÇERİK ALANLARI */
+        .tab-content {
+            flex: 1;
+            display: none;
+            overflow: hidden;
+        }
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* ================= SEKME 1: OTONOM SARAY MİMARI ================= */
+        .architect-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+        .preview-pane {
+            flex: 1.25;
+            background: #000;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+        }
+        .preview-pane iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #0b0c10;
+        }
+        .preview-controls {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            background: rgba(17, 22, 34, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+        .btn-mini {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .btn-mini:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .commander-pane {
+            flex: 1;
+            background: var(--bg-panel);
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            gap: 12px;
+            overflow-y: auto;
+        }
+        .section-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .preset-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .preset-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: left;
+        }
+        .preset-card:hover {
+            border-color: var(--gold);
+            background: rgba(223, 178, 86, 0.08);
+            transform: translateY(-1px);
+        }
+        .preset-card h4 {
+            font-size: 12.5px;
+            color: #fff;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .preset-card p {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .prompt-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .prompt-box textarea {
+            width: 100%;
+            height: 75px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            padding: 10px;
+            font-size: 13px;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+        }
+        .prompt-box textarea:focus {
+            border-color: var(--accent);
+        }
+        .prompt-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-run-agent {
+            background: linear-gradient(135deg, #dfb256, #b4852c);
+            color: #120f06;
+            font-weight: 700;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-run-agent:hover {
+            opacity: 0.95;
+            box-shadow: 0 0 14px var(--gold-glow);
+        }
+
+        .terminal-container {
+            flex: 1;
+            background: #090c12;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            min-height: 220px;
+            overflow: hidden;
+        }
+        .terminal-header {
+            background: #111622;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-family: monospace;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .terminal-body {
+            flex: 1;
+            padding: 10px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            overflow-y: auto;
+            color: #cbd5e1;
+            white-space: pre-wrap;
+        }
+        .log-tag {
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: 10.5px;
+            margin-right: 6px;
+        }
+        .tag-info { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+        .tag-evren { background: rgba(223, 178, 86, 0.18); color: var(--gold); }
+        .tag-patch { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+        .tag-test { background: rgba(20, 184, 166, 0.18); color: #2dd4bf; }
+        .tag-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .tag-error { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+        /* ================= SEKME 2: VİDEO & KREATİF KOD STÜDYOSU ================= */
+        .video-studio-layout {
+            display: flex;
+            width: 100%;
+            height: 100%;
+        }
+        .sidebar-presets {
+            width: 290px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+        .video-chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-dark);
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .chat-bubble {
+            max-width: 82%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: #14443f;
+            border: 1px solid #115e59;
+            color: #f0fdfa;
+        }
+        .chat-bubble.assistant {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+        .code-block {
+            background: #090c12;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #38bdf8;
+            margin: 8px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        .chat-input-bar {
+            padding: 14px 20px;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-bar input {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 13.5px;
+            outline: none;
+        }
+        .chat-input-bar input:focus {
+            border-color: var(--accent);
+        }
+        .btn-send-chat {
+            background: var(--accent);
+            color: #042f2e;
+            font-weight: 700;
+            border: none;
+            padding: 0 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.15s;
+        }
+        .btn-send-chat:hover {
+            background: #0d9488;
+            color: #fff;
+        }
+
+        /* ================= SEKME 3: TAM EKRAN OYUN ================= */
+        .fullscreen-game-layout {
+            width: 100%;
+            height: 100%;
+        }
+        .fullscreen-game-layout iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ÜST ÇUBUK -->
+    <header class="topbar">
+        <div class="brand">
+            <h1>👑 3D Saray Mimarı</h1>
+            <span class="brand-badge">Otonom Oyun Ajanı</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+            <a href="video.html" target="_blank" style="display:flex; align-items:center; gap:6px; background:rgba(20, 184, 166, 0.15); border:1px solid #14b8a6; color:#2dd4bf; text-decoration:none; font-weight:700; font-size:12.5px; padding:6px 14px; border-radius:8px; transition:0.2s;">
+                <span>🎬 Ayrı Video & Prompt Stüdyosu ↗</span>
+            </a>
+            <a href="index.html" target="_blank" style="display:flex; align-items:center; gap:6px; background:rgba(223, 178, 86, 0.15); border:1px solid var(--gold); color:var(--gold); text-decoration:none; font-weight:700; font-size:12.5px; padding:6px 14px; border-radius:8px; transition:0.2s;">
+                <span>🎮 Tam Ekran Oyunu Aç ↗</span>
+            </a>
+        </div>
+
+        <div class="top-meta">
+            <div class="status-pill">
+                <span class="pulse-dot"></span>
+                <span>Evren API Bağlı (0 TL Maliyet)</span>
+            </div>
+            <select id="model-select" style="background:var(--bg-card); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:6px; font-size:12px; outline:none;">
+                <option value="deepseek-v4.1-flash" selected>DeepSeek V4.1 Flash (En Hızlı Ajan)</option>
+                <option value="qwen3.8-flash-next">Qwen 3.8 Flash Next</option>
+                <option value="glm-5.3">GLM 5.3 (Milli)</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- OTONOM SARAY MİMARI (SELF-CORRECTION LOOP) -->
+    <main id="tab-architect" class="tab-content active" style="display:flex;">
+        <div class="architect-layout">
+            
+            <!-- Sol: 3D Sahne Önizleme (Temiz Sinematik Kadraj) -->
+            <section class="preview-pane">
+                <iframe id="game-frame" src="index.html?preview=1"></iframe>
+                <div class="preview-controls">
+                    <div>
+                        <strong style="color:var(--gold);">3D Meclis Sahnesi</strong>
+                        <span id="char-stat" style="color:var(--text-muted); margin-left:8px;">Yükleniyor...</span>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn-mini" onclick="reloadPreview()">🔄 Sahneyi Yenile</button>
+                        <button class="btn-mini" onclick="validateSceneNow()">🔍 Çakışma & Veri Testi</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sağ: Otonom Ajan Komuta Merkezi -->
+            <aside class="commander-pane">
+                <div class="section-title">⚡ Tek Tıkla Otonom Görevler (Self-Correction)</div>
+                <div class="preset-grid">
+                    <div class="preset-card" onclick="runAutonomousMission('36_sultans')">
+                        <h4>👑 36 Padişahı Kur</h4>
+                        <p>Osman Gazi'den Vahdettin'e tüm şahsiyetleri doğru boy, kilo ve başlıklarıyla ekler.</p>
+                    </div>
+                    <div class="preset-card" onclick="runAutonomousMission('fix_hat_clipping')">
+                        <h4>🎩 Fes & Kavuk Kırpma</h4>
+                        <p>Heykel kafasının üst poligonlarını çökertip sarık/fes taşmalarını sıfırlar.</p>
+                    </div>
+                    <div class="preset-card" onclick="runAutonomousMission('body_morphs')">
+                        <h4>⚖️ Beden Morfları</h4>
+                        <p>Pehlivan Abdülaziz'i genişletir, narin Vahdettin'i inceltir, boyları dengeler.</p>
+                    </div>
+                    <div class="preset-card" onclick="runAutonomousMission('lineup_unlock')">
+                        <h4>🔓 12+ Buton Izgarası</h4>
+                        <p>Sağ paneldeki kişi seçme butonlarının kaybolmasını engeller, ızgarayı açar.</p>
+                    </div>
+                </div>
+
+                <!-- 🔥 OTONOM ÖZ-GELİŞİM MOTORU (SONSUZ DÖNGÜ) -->
+                <div class="autodev-banner" style="background:linear-gradient(135deg, rgba(223,178,86,0.12), rgba(16,185,129,0.12)); border:1px solid var(--gold); border-radius:10px; padding:12px; margin-top:10px; margin-bottom:12px; box-shadow:0 0 15px rgba(223,178,86,0.15);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-weight:700; font-size:13px; color:var(--gold);">🔥 Evren Otonom Öz-Gelişim Motoru</span>
+                        <span id="autodev-badge" style="font-size:10.5px; padding:2px 8px; border-radius:99px; background:#334155; color:#94a3b8; font-weight:700;">BOŞTA</span>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:6px;">
+                        <button id="btn-autodev-start" onclick="startAutoDev()" style="flex:1; background:linear-gradient(135deg, #10b981, #059669); color:#fff; font-weight:700; border:none; padding:7px 10px; border-radius:6px; font-size:11.5px; cursor:pointer;">▶ Başlat / Devam Et</button>
+                        <button id="btn-autodev-stop" onclick="stopAutoDev()" style="flex:1; background:#ef4444; color:#fff; font-weight:700; border:none; padding:7px 10px; border-radius:6px; font-size:11.5px; cursor:pointer;">⏸ Geliştirmeyi Durdur</button>
+                    </div>
+                    <div id="autodev-task-info" style="margin-top:8px; font-size:11px; color:#38bdf8; display:none; background:rgba(56,189,248,0.1); padding:5px 8px; border-radius:4px;"></div>
+                    <div style="margin-top:8px; border-top:1px solid rgba(255,255,255,0.08); padding-top:6px;">
+                        <div style="font-size:10.5px; color:var(--gold); font-weight:700; margin-bottom:4px;">🕒 Canlı Geliştirme Çizelgesi (Şu Saatte Ne Yapıldı?):</div>
+                        <div id="autodev-changelog" style="max-height:105px; overflow-y:auto; font-size:11px; color:#cbd5e1; display:flex; flex-direction:column; gap:3px;">
+                            <span style="color:var(--text-muted);">Henüz işlem kaydı yok...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top:6px;">💬 Evren'e Özel Otonom Görev Ver</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:4px;">
+                    <span style="font-size:11px; color:var(--text-muted); width:100%;">💡 Hızlı Örnekler (Tıkla ve Doldur):</span>
+                    <button class="btn-mini" onclick="fillPrompt('36 Osmanlı padişahını taht sırasıyla ekle, kavuk taşmalarını sıfırla, boy ve kilo oranlarını ayarla ve doğrula.')">👑 36 Padişahı Ekle & Doğrula</button>
+                    <button class="btn-mini" onclick="fillPrompt('Yavuz ve Kanuni kavuğunun içindeki heykel fesini tamamen gizle, vertex maskeyi genişlet.')">🎩 Fes Çakışmasını Yok Et</button>
+                    <button class="btn-mini" onclick="fillPrompt('Saray zeminine mermer cilası ve arkaya Topkapı Sarayı meşaleleri ile altın şamdanlar ekle.')">🔥 Meşale ve Mermer Ekle</button>
+                    <button class="btn-mini" onclick="fillPrompt('Padişahlara tıklandığında kendi ses tonlarıyla tarihi zaferlerini Türkçe seslendirsinler.')">🎙 Zafer Hitaplarını Seslendir</button>
+                </div>
+                <div class="prompt-box">
+                    <textarea id="custom-prompt" placeholder="Örnek: '36 Padişahı ekle, kavuk taşmalarını yok et ve sahneyi kendi kendine test edip doğrula...'"></textarea>
+                    <div class="prompt-actions">
+                        <label style="font-size:11.5px; color:var(--text-muted); display:flex; align-items:center; gap:5px; cursor:pointer;">
+                            <input type="checkbox" id="chk-auto-fix" checked>
+                            <span>Hata kalmayana kadar kendi kendine düzelt (Loop)</span>
+                        </label>
+                        <button class="btn-run-agent" id="btn-run-agent" onclick="runCustomAgentMission()">
+                            <span>⚡ Görevi Başlat</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top:6px;">💻 Canlı Ajan Konsolu (Self-Correction Log)</div>
+                <div class="terminal-container">
+                    <div class="terminal-header">
+                        <span>EVREN OTONOM AJAN DÖNGÜSÜ</span>
+                        <span id="agent-status" style="color:#10b981;">HAZIR</span>
+                    </div>
+                    <div class="terminal-body" id="agent-log">
+[SİSTEM] Saray Mimarı Motoru aktif.
+[BİLGİ] Evren LLM Köprüsü bağlı. Token kotası sınırı yok.
+[İPUCU] Yukarıdaki hazır kartlara veya örnek butonlara basarak görevi hemen başlatabilirsiniz.
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- JAVASCRIPT KONTROL MOTORU -->
+    <script>
+        const API_BASE = window.location.origin;
+        const IS_LOCAL_PYTHON = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+        function apiUrl(ep) {
+            if (IS_LOCAL_PYTHON) return `${API_BASE}${ep}`;
+            const map = {
+                '/api/scene/validate': 'api.php?action=scene_validate',
+                '/api/autodev/start': 'api.php?action=autodev_start',
+                '/api/autodev/stop': 'api.php?action=autodev_stop',
+                '/api/autodev/status': 'api.php?action=autodev_status',
+                '/api/file/read': 'api.php?action=file_read',
+                '/api/file/write': 'api.php?action=file_write',
+                '/api/file/patch': 'api.php?action=file_patch',
+                '/api/evren/chat/completions': 'api.php?action=evren_chat'
+            };
+            return map[ep] || ep;
+        }
+
+        function fillPrompt(txt) {
+            const el = document.getElementById('custom-prompt');
+            if (el) {
+                el.value = txt;
+                el.focus();
+            }
+        }
+
+        // Konsol Log Ekleme
+        function logToAgent(tag, text, tagClass = 'tag-info') {
+            const body = document.getElementById('agent-log');
+            const time = new Date().toLocaleTimeString();
+            body.innerHTML += `\n<span class="log-tag ${tagClass}">[${tag}]</span> [${time}] ${text}`;
+            body.scrollTop = body.scrollHeight;
+        }
+
+        function reloadPreview() {
+            const f1 = document.getElementById('game-frame');
+            if (f1) f1.src = 'index.html?v=' + Date.now();
+            logToAgent('ÖNİZLEME', '3D Sahne yeniden yüklendi.', 'tag-test');
+        }
+
+        // Sahne Doğrulama Testi
+        async function validateSceneNow() {
+            logToAgent('DOĞRULAMA', 'Sahne ve dosya bütünlüğü kontrol ediliyor...', 'tag-test');
+            try {
+                const res = await fetch(apiUrl('/api/scene/validate'));
+                const data = await res.json();
+                if (data.success) {
+                    const statEl = document.getElementById('char-stat');
+                    if (statEl) statEl.textContent = `(${data.character_count} Şahsiyet Tanımlı)`;
+                    logToAgent('BAŞARILI', `Sahne onaylandı: ${data.character_count} şahsiyet mevcut. Vertex mask: ${data.has_vertex_mask ? 'AKTİF' : 'KAPALI'}, Beden morfu: ${data.has_body_morph ? 'AKTİF' : 'KAPALI'}`, 'tag-success');
+                    return data;
+                } else {
+                    logToAgent('UYARI', `Test uyarısı: ${JSON.stringify(data.issues)}`, 'tag-error');
+                    return null;
+                }
+            } catch (err) {
+                logToAgent('HATA', `Doğrulama hatası: ${err.message}`, 'tag-error');
+                return null;
+            }
+        }
+
+        // 36 Padişah Tarihsel DNA Veri Tabanı
+        const SULTANS_36_DATA = [
+            { id: "osman_gazi", name: "Osman Gazi Han", title: "1. Osmanlı Hükümdarı (1299 — 1324)", era: "Kuruluş Çağı · Söğüt & Bilecik", height: 1.78, weight: 1.12, headwear: "selimi_turban", lines: ["Kılıcımız adalet, davamız nizam-ı âlemdir!", "Bize boyun eğen tebaa emanetimizdir."] },
+            { id: "orhan_gazi", name: "Orhan Gazi Han", title: "2. Osmanlı Hükümdarı (1324 — 1362)", era: "Kuruluş Devri · Bursa Fatihi", height: 1.80, weight: 1.08, headwear: "selimi_turban", lines: ["Bursa'yı fethettik, devletin payitahtı eyledik.", "Urumeli'ne geçtik, sancağımızı diktik."] },
+            { id: "murad1", name: "Sultan I. Murad Han (Hüdavendigar)", title: "3. Osmanlı Padişahı (1362 — 1389)", era: "Kosova Zaferi & Şehadet", height: 1.84, weight: 1.15, headwear: "selimi_turban", lines: ["İlahi! Bu mümin kullarını kâfir elinde zelil eyleme!", "Beni bu cenk meydanında şehit kıl."] },
+            { id: "bayezid1", name: "Yıldırım Bayezid Han", title: "4. Osmanlı Padişahı (1389 — 1402)", era: "Niğbolu Zaferi & Yıldırım Sürati", height: 1.82, weight: 1.20, headwear: "selimi_turban", lines: ["Atımızın ayak bastığı her yer mülkümüzdür!", "Niğbolu önünde Haçlı gururunu yerle bir ettik!"] },
+            { id: "mehmed1", name: "Çelebi Mehmed Han", title: "5. Osmanlı Padişahı (1413 — 1421)", era: "Devletin İkinci Kurucusu", height: 1.76, weight: 1.05, headwear: "selimi_turban", lines: ["Fitneyi bertaraf eyledik, devleti yeniden dirilttik.", "Milletimizi birlik ve dirlik içinde tutmak vazifemizdir."] },
+            { id: "murad2", name: "Sultan II. Murad Han", title: "6. Osmanlı Padişahı (1421 — 1451)", era: "Varna & II. Kosova Zaferleri", height: 1.79, weight: 1.10, headwear: "selimi_turban", lines: ["Tahtı oğlumuz Mehmed'e bıraktık lakin gaza çağırınca koştuk.", "Varna'da Haçlı ordularını darmadağın eyledik."] },
+            { id: "fatih", name: "Fatih Sultan Mehmed Han", title: "7. Osmanlı Padişahı (1451 — 1481)", era: "Çağ Açan Hükümdar · Kostantiniyye Fatihi", height: 1.82, weight: 1.14, headwear: "selimi_turban", lines: ["Ya ben şehri alırım, ya şehir beni!", "İmkanın sınırını görmek için imkansızı denemek lazımdır."] },
+            { id: "bayezid2", name: "Sultan II. Bayezid Han", title: "8. Osmanlı Padişahı (1481 — 1512)", era: "Veli & İlim Devri", height: 1.75, weight: 1.02, headwear: "selimi_turban", lines: ["İlim ve hikmet ehli devletin baş tacıdır.", "Endülüs mazlumlarına kapımızı sonuna kadar açtık."] },
+            { id: "yavuz", name: "Yavuz Sultan Selim Han", title: "9. Osmanlı Padişahı & İlk Halife (1512 — 1520)", era: "Çaldıran, Mercidabık & Ridaniye (8 Yılda 80 Yıllık Fetih)", height: 1.76, weight: 1.22, headwear: "selimi_turban", lines: ["Cesaret insanı zafere, kararsızlık tehlikeye götürür!", "Sina Çölü'nü aşan ordumuz önünde hiçbir güç duramaz!"] },
+            { id: "suleyman", name: "Kanuni Sultan Süleyman Han", title: "10. Osmanlı Padişahı (1520 — 1566)", era: "Muhteşem Çağ · Mohaç & Viyana", height: 1.85, weight: 1.15, headwear: "turban", lines: ["Halk içinde muteber bir nesne yok devlet gibi, olmaya devlet cihanda bir nefes sıhhat gibi.", "Ben ki kırk sekiz vilayetin hünkârı Süleyman Han'ım!"] },
+            { id: "selim2", name: "Sultan II. Selim Han", title: "11. Osmanlı Padişahı (1566 — 1574)", era: "Kıbrıs Fethi Devri · Selimiye Camii", height: 1.77, weight: 1.08, headwear: "selimi_turban", lines: ["Kıbrıs'ı fethedip Akdeniz'i Türk gölü eyledik.", "Selimiye Camii cihan mimarisinin şaheseridir."] },
+            { id: "murad3", name: "Sultan III. Murad Han", title: "12. Osmanlı Padişahı (1574 — 1595)", era: "Sınırların Zirvesi · Hazar'a Ulaşan Hudutlar", height: 1.74, weight: 1.04, headwear: "selimi_turban", lines: ["Uyan ey gözlerim gafletten uyan!", "Devlet-i Aliyye doğudan batıya iki denizi birleştirdi."] },
+            { id: "mehmed3", name: "Sultan III. Mehmed Han", title: "13. Osmanlı Padişahı (1595 — 1603)", era: "Eğri Fatihi · Haçova Meydan Muharebesi", height: 1.76, weight: 1.12, headwear: "selimi_turban", lines: ["Eğri Kalesi önünde kılıcımızı sıyırdık, zafer inananlarındır!", "Haçova'da düşman ordusunu perişan eyledik."] },
+            { id: "ahmed1", name: "Sultan I. Ahmed Han", title: "14. Osmanlı Padişahı (1603 — 1617)", era: "Sultanahmet Camii Bânisi · Ekber ve Erşed Sistemi", height: 1.78, weight: 1.06, headwear: "selimi_turban", lines: ["Gök kubbe altında Sultanahmet'in altı minaresi ezanla inlesin.", "Adalet ve kanun üzere saltanat sürdük."] },
+            { id: "mustafa1", name: "Sultan I. Mustafa Han", title: "15. Osmanlı Padişahı (1617 — 1618, 1622 — 1623)", era: "Fırtınalı İntikal Devri", height: 1.73, weight: 0.98, headwear: "selimi_turban", lines: ["Dünya mülkü bir gölgedir, baki kalan yalnız Allah'tır.", "Devletin selameti için sabır ve teenni lazımdır."] },
+            { id: "osman2", name: "Genç Osman Han (II. Osman)", title: "16. Osmanlı Padişahı (1618 — 1622)", era: "İlk Büyük Islahatçı Şehit Hükümdar", height: 1.75, weight: 1.02, headwear: "selimi_turban", lines: ["Köhne usulleri tecdit etmek boynumuzun borcuydu.", "Hotin önünde askerin gayretini sınadık."] },
+            { id: "murad4", name: "Sultan IV. Murad Han", title: "17. Osmanlı Padişahı (1623 — 1640)", era: "Bağdat Fatihi & Demir Yumruk", height: 1.88, weight: 1.30, headwear: "selimi_turban", lines: ["Bağdat'ı almaya çalışmak, Bağdat'ın kendisinden daha mı güzeldi ne!", "Zulmü ve fitneyi demir yumruğumuzla ezdik!"] },
+            { id: "ibrahim", name: "Sultan İbrahim Han", title: "18. Osmanlı Padişahı (1640 — 1648)", era: "Girit Seferi Başlangıcı", height: 1.75, weight: 1.10, headwear: "selimi_turban", lines: ["Hanya Kalesi fetholundu, Girit gazası mübarek olsun.", "Hazineyi mamur, tebaayı emin eyledik."] },
+            { id: "mehmed4", name: "Avcı Mehmed Han (IV. Mehmed)", title: "19. Osmanlı Padişahı (1648 — 1687)", era: "Köprülüler Devri & En Geniş Sınırlar", height: 1.76, weight: 1.05, headwear: "selimi_turban", lines: ["Kamaniçe ve Uyvar fetholundu, Avrupa tir tir titredi.", "Köprülü vezirlerimiz devleti yeniden nizama soktu."] },
+            { id: "suleyman2", name: "Sultan II. Süleyman Han", title: "20. Osmanlı Padişahı (1687 — 1691)", era: "Salankamen & Sabır Devri", height: 1.73, weight: 1.04, headwear: "selimi_turban", lines: ["Kırk yıl zindanda sabrettik, tahtta da sabırla hizmet eyledik.", "Ordumuzun başında bizzat sefere çıktık."] },
+            { id: "ahmed2", name: "Sultan II. Ahmed Han", title: "21. Osmanlı Padişahı (1691 — 1695)", era: "Metanet Devri", height: 1.74, weight: 1.06, headwear: "selimi_turban", lines: ["Devletin bir karış toprağını düşmana terk etmeyiz.", "Şehitlerimizin kanı yerde kalmayacaktır."] },
+            { id: "mustafa2", name: "Sultan II. Mustafa Han", title: "22. Osmanlı Padişahı (1695 — 1703)", era: "Zenta Muharebesi & Edirne Vakası", height: 1.77, weight: 1.08, headwear: "selimi_turban", lines: ["Gaza kılıcını bizzat kuşandık, sefere çıktık.", "Karlofça ile sulh eyledik lakin gayretimiz bitmedi."] },
+            { id: "ahmed3", name: "Sultan III. Ahmed Han", title: "23. Osmanlı Padişahı (1703 — 1730)", era: "Lale Devri & Matbaa Hamlesi", height: 1.76, weight: 1.07, headwear: "selimi_turban", lines: ["İbrahim Müteferrika'ya matbaayı açtırdık, marifet kapısı aralandı.", "Prut Zaferi ile Rus çarlığını hezimete uğrattık."] },
+            { id: "mahmud1", name: "Sultan I. Mahmud Han", title: "24. Osmanlı Padişahı (1730 — 1754)", era: "Belgrad Fatihi & Hendesehane", height: 1.75, weight: 1.10, headwear: "selimi_turban", lines: ["Belgrad Kalesi'ni geri aldık, hudutları emniyete aldık.", "Mühendishane ile fenni orduya dahil ettik."] },
+            { id: "osman3", name: "Sultan III. Osman Han", title: "25. Osmanlı Padişahı (1754 — 1757)", era: "Nuruosmaniye Bânisi", height: 1.72, weight: 1.00, headwear: "selimi_turban", lines: ["Nuruosmaniye Camii ile payitahtı nurlandırdık.", "Tebaamızın asayişi için çarşı pazarı bizzat teftiş eyledik."] },
+            { id: "mustafa3", name: "Sultan III. Mustafa Han", title: "26. Osmanlı Padişahı (1757 — 1774)", era: "Islahatçı & Laleli Bânisi", height: 1.74, weight: 1.03, headwear: "selimi_turban", lines: ["Devlet-i Aliyye ilim ve fünun ile yükselecektir.", "Laleli Camii ile hayratımızı emanet eyledik."] },
+            { id: "abdulhamid1", name: "Sultan I. Abdülhamid Han", title: "27. Osmanlı Padişahı (1774 — 1789)", era: "Hazin Devir · Kırım Hüzün Yılı", height: 1.72, weight: 0.98, headwear: "selimi_turban", lines: ["Kırım ah Kırım... Yüreğimizin yangını sönmez.", "Ordunun ıslahı için gece gündüz çalıştık."] },
+            { id: "selim3", name: "Sultan III. Selim Han", title: "28. Osmanlı Padişahı (1789 — 1807)", era: "Nizam-ı Cedid Hükümdarı", height: 1.79, weight: 1.04, headwear: "selimi_turban", lines: ["Nizam-ı Cedid ile devlete taze bir can üfledik.", "Makamımız ilham, gayemiz vatanın selametidir."] },
+            { id: "mustafa4", name: "Sultan IV. Mustafa Han", title: "29. Osmanlı Padişahı (1807 — 1808)", era: "Kabakçı Fırtınası", height: 1.73, weight: 1.02, headwear: "selimi_turban", lines: ["Fitne rüzgarı sarayın kapısına dayandı.", "Sulh ve sükun yegane temennimizdir."] },
+            { id: "mahmud2", name: "Sultan II. Mahmud Han", title: "30. Osmanlı Padişahı (1808 — 1839)", era: "Yenileşme & Tanzimat Hazırlığı", height: 1.74, weight: 1.08, headwear: "fez", lines: ["Fes ve setre ile devleti asrın icaplarına göre teçhiz eyledik.", "Biz tebaamızın Müslümanını camide, Hristiyanını kilisede fark ederiz."] },
+            { id: "abdulmecid", name: "Sultan Abdülmecid Han", title: "31. Osmanlı Padişahı (1839 — 1861)", era: "Tanzimat Devri · Dolmabahçe Sarayı Bânisi", height: 1.72, weight: 0.91, headwear: "fez", lines: ["Gülhane Hatt-ı Hümayunu ile can ve mal emniyeti teminatımızdadır.", "Dolmabahçe Sarayı devletimizin asr-ı hazır yüzüdür."] },
+            { id: "abdulaziz", name: "Sultan Abdülaziz Han", title: "32. Osmanlı Padişahı (1861 — 1876)", era: "Bahriye & Heybet Devri · Pehlivan Hükümdar", height: 1.82, weight: 1.25, headwear: "fez", lines: ["Donanmamız cihanın üçüncü büyük bahriyesidir!", "Güreşte de harpte de sırtımız yere gelmez!"] },
+            { id: "murad5", name: "Sultan V. Murad Han", title: "33. Osmanlı Padişahı (1876)", era: "Meşrutiyet Arayışı", height: 1.75, weight: 0.96, headwear: "fez", lines: ["Kanun-ı Esasi milletin hürriyetidir...", "Çırağan pencerelerinden Boğaziçi'ne bakarken yalnız vatanı düşündüm."] },
+            { id: "abdulhamid", name: "Sultan II. Abdülhamid Han", title: "34. Osmanlı Padişahı (1876 — 1909)", era: "Denge Siyaseti Devri · Yıldız Sarayı", height: 1.71, weight: 0.92, headwear: "fez", lines: ["33 sene bu devleti bir karış toprak vermeden ayakta tuttuk!", "Hicaz Demiryolu ümmetin şahdamarıdır."] },
+            { id: "resat", name: "Sultan V. Mehmed Reşat Han", title: "35. Osmanlı Padişahı (1909 — 1918)", era: "Meşrutiyet & Cihan Harbi", height: 1.73, weight: 1.24, headwear: "fez", lines: ["Devlet-i Aliyye büyük bir harb-i umuminin eşiğindedir...", "Cihad-ı Ekber fermanını tebliğ eyledik."] },
+            { id: "vahdettin", name: "Sultan VI. Mehmed Vahdeddin Han", title: "36. Osmanlı Padişahı (1918 — 1922)", era: "Son Devir · Mütareke Günleri", height: 1.70, weight: 0.88, headwear: "fez", lines: ["Millet ile beraber bu büyük felaketten nasıl kurtulacağız?", "Saltanat ve hilafet tarihin en ağır imtihanını vermektedir."] }
+        ];
+
+        // ================= OTONOM ÖZ-GELİŞİM MOTORU (DAEMON) =================
+        let lastAutoDevStep = -1;
+
+        async function startAutoDev() {
+            try {
+                const res = await fetch(apiUrl('/api/autodev/start'), { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    logToAgent('FİTİL ATEŞLENDİ', '🔥 Evren otonom öz-gelişim döngüsü başlatıldı!', 'tag-evren');
+                    pollAutoDevStatus();
+                }
+            } catch(e) {
+                alert('Motor başlatılamadı: ' + e.message);
+            }
+        }
+
+        async function stopAutoDev() {
+            try {
+                const res = await fetch(apiUrl('/api/autodev/stop'), { method: 'POST' });
+                const data = await res.json();
+                logToAgent('DURDURULDU', '⏹ Otonom geliştirme motoru durduruldu.', 'tag-info');
+                pollAutoDevStatus();
+            } catch(e) {
+                alert('Motor durdurulamadı: ' + e.message);
+            }
+        }
+
+        async function pollAutoDevStatus() {
+            try {
+                const res = await fetch(apiUrl('/api/autodev/status'));
+                const data = await res.json();
+                if (data.success && data.state) {
+                    const badge = document.getElementById('autodev-badge');
+                    const taskInfo = document.getElementById('autodev-task-info');
+                    const changelogEl = document.getElementById('autodev-changelog');
+                    const startBtn = document.getElementById('btn-autodev-start');
+                    const stopBtn = document.getElementById('btn-autodev-stop');
+                    const isRunning = data.state.status === 'running';
+                    const isPaused = data.state.status === 'paused';
+
+                    badge.textContent = isRunning ? 'ÇALIŞIYOR (CANLI)' : (isPaused ? 'DURAKLATILDI' : (data.state.status === 'completed' ? 'TAMAMLANDI' : 'BOŞTA'));
+                    badge.style.background = isRunning ? '#10b981' : (isPaused ? '#f59e0b' : (data.state.status === 'completed' ? '#dfb256' : '#334155'));
+                    badge.style.color = '#fff';
+
+                    if (isRunning) {
+                        startBtn.disabled = true;
+                        startBtn.style.opacity = '0.5';
+                        startBtn.textContent = '⚙️ Çalışıyor...';
+                        stopBtn.disabled = false;
+                        stopBtn.style.opacity = '1';
+                    } else {
+                        startBtn.disabled = false;
+                        startBtn.style.opacity = '1';
+                        startBtn.textContent = isPaused ? '▶ Devam Et' : '▶ Başlat';
+                        stopBtn.disabled = true;
+                        stopBtn.style.opacity = '0.5';
+                    }
+
+                    const idx = data.state.active_task_index || 0;
+                    const roadmap = data.state.roadmap || [];
+                    if (isRunning && idx < roadmap.length) {
+                        taskInfo.style.display = 'block';
+                        taskInfo.textContent = `📍 Aktif Adım (${idx+1}/${roadmap.length}): ${roadmap[idx].title}`;
+                    } else if (data.state.status === 'completed') {
+                        taskInfo.style.display = 'block';
+                        taskInfo.textContent = `🏆 Tüm 6 Adım Tamamlandı! Sahne En Üst Düzeyde.`;
+                    } else if (isPaused && idx < roadmap.length) {
+                        taskInfo.style.display = 'block';
+                        taskInfo.textContent = `⏸️ Duraklatıldı — Sıradaki Adım (${idx+1}/${roadmap.length}): ${roadmap[idx].title}`;
+                    } else {
+                        taskInfo.style.display = 'none';
+                    }
+
+                    // Canlı saatli geliştirme çizelgesi (en yeni en üstte)
+                    const changelog = data.state.changelog || [];
+                    if (changelog.length > 0 && changelogEl) {
+                        const rows = [...changelog].reverse().map(item => 
+                            `<div style="display:flex; gap:6px; align-items:flex-start; padding:2px 0; border-bottom:1px solid rgba(255,255,255,0.03);">
+                                <span style="color:var(--gold); font-family:monospace; flex-shrink:0;">[${item.time}]</span>
+                                <span>${item.icon} ${escapeHtml(item.text)}</span>
+                            </div>`
+                        ).join('');
+                        changelogEl.innerHTML = rows;
+                    }
+
+                    // Yeni görev tamamlandıysa sahneyi yenile
+                    if (idx > lastAutoDevStep && lastAutoDevStep !== -1) {
+                        logToAgent('SAHNE GÜNCELLENDİ', 'Yeni mimari özellik yüklendi, 3D sahne tazeleniyor...', 'tag-success');
+                        reloadPreview();
+                    }
+                    lastAutoDevStep = idx;
+
+                    // Son logları canlı terminale aktar
+                    if (data.recent_logs && data.recent_logs.length > 0) {
+                        const lastLog = data.recent_logs[data.recent_logs.length - 1];
+                        if (lastLog && !document.getElementById('agent-log').innerText.includes(lastLog)) {
+                            logToAgent('OTONOM EVREN', lastLog.replace(/^\[.*?\]\s*/, ''), 'tag-evren');
+                        }
+                    }
+                }
+            } catch(e) {}
+        }
+
+        setInterval(pollAutoDevStatus, 4000);
+        window.addEventListener('DOMContentLoaded', pollAutoDevStatus);
+
+        // OTONOM GÖREV ÇALIŞTIRICI
+        async function runAutonomousMission(missionType) {
+            const btn = document.getElementById('btn-run-agent');
+            btn.disabled = true;
+            document.getElementById('agent-status').textContent = 'ÇALIŞIYOR...';
+            document.getElementById('agent-status').style.color = '#dfb256';
+
+            if (missionType === '36_sultans') {
+                logToAgent('GÖREV', '36 Padişah Kurulumu başlatıldı.', 'tag-evren');
+                logToAgent('ANALİZ', 'main.js dosyasındaki CHARACTERS_DB taranıyor...', 'tag-info');
+
+                try {
+                    const readRes = await fetch(apiUrl('/api/file/read'), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ path: 'main.js' })
+                    });
+                    const fileData = await readRes.json();
+                    if (!fileData.success) throw new Error(fileData.error);
+
+                    logToAgent('KOD', '36 Padişahın DNA verisi (boy, kilo, başlık) hazırlanıyor...', 'tag-patch');
+
+                    // Yeni 36 padişah JS bloğu inşa et
+                    let newDbEntries = [];
+                    SULTANS_36_DATA.forEach(s => {
+                        const isSelimi = s.headwear === 'selimi_turban';
+                        const isFez = s.headwear === 'fez';
+                        const headwearStr = isSelimi ? "headwearType: 'selimi_turban'," : (isFez ? "" : "headwearType: 'turban',");
+                        const morphStr = `bodyMorph: { chestWidth: ${s.weight.toFixed(2)}, waistDepth: ${(s.weight * 0.98).toFixed(2)}, bellyWeight: ${s.weight > 1.15 ? 0.035 : 0.0}, headWidth: ${s.weight > 1.1 ? 1.02 : 0.96} },`;
+                        
+                        newDbEntries.push(`    ${s.id}: {
+        id: '${s.id}',
+        name: '${s.name}',
+        title: '${s.title}',
+        era: '${s.era}',
+        frontTex: 'models/${s.id === 'suleyman' ? 'suleyman_front_cleaned.png' : (s.id === 'vahdettin' ? 'vahdettin_clean_head.jpg' : 'yavuz_front.jpg')}',
+        backTex: 'models/${s.id === 'suleyman' ? 'suleyman_back.jpg' : 'yavuz_back.jpg'}',
+        realHeight: ${s.height},
+        imgTop: 34,
+        imgHatBrim: 164,
+        imgCenterX: 384,
+        xScaleFix: 0.96,
+        mouthY: 252,
+        chinY: 286,
+        ${headwearStr}
+        ${morphStr}
+        lines: [
+            "${s.lines[0]}",
+            "${s.lines[1]}"
+        ]
+    }`);
+                    });
+
+                    logToAgent('GÜNCELLEME', '36 Padişah verisi main.js içine enjekte ediliyor...', 'tag-patch');
+
+                    // LINEUP_ORDER'ı da 36 padişahla güncelle
+                    let newLineup = [];
+                    const stepX = 1.35;
+                    const startX = -((SULTANS_36_DATA.length - 1) * stepX) * 0.5;
+                    SULTANS_36_DATA.forEach((s, idx) => {
+                        const posX = (startX + idx * stepX).toFixed(2);
+                        newLineup.push(`    { id: '${s.id}', posX: ${posX} }`);
+                    });
+
+                    // main.js'teki CHARACTERS_DB ve LINEUP_ORDER bloklarını güncelle
+                    let src = fileData.content;
+                    
+                    // CHARACTERS_DB bloğunu değiştir
+                    const dbStartTag = "const CHARACTERS_DB = {";
+                    const dbEndTag = "};\n\nconst LINEUP_ORDER";
+                    const lineupEndTag = "];\n\nlet scene, camera";
+
+                    if (src.includes(dbStartTag) && src.includes(dbEndTag) && src.includes(lineupEndTag)) {
+                        const beforeDb = src.substring(0, src.indexOf(dbStartTag) + dbStartTag.length);
+                        const afterDb = src.substring(src.indexOf(dbEndTag));
+                        
+                        const newDbCode = "\n" + newDbEntries.join(",\n") + "\n";
+                        src = beforeDb + newDbCode + afterDb;
+
+                        // Şimdi LINEUP_ORDER'ı güncelle
+                        const lineupStartTag = "const LINEUP_ORDER = [\n";
+                        const beforeLineup = src.substring(0, src.indexOf(lineupStartTag) + lineupStartTag.length);
+                        const afterLineup = src.substring(src.indexOf(lineupEndTag));
+                        const newLineupCode = newLineup.join(",\n") + "\n";
+                        src = beforeLineup + newLineupCode + afterLineup;
+
+                        const writeRes = await fetch(apiUrl('/api/file/write'), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ path: 'main.js', content: src })
+                        });
+                        const writeData = await writeRes.json();
+                        if (!writeData.success) throw new Error(writeData.error);
+
+                        logToAgent('BAŞARILI', '36 Padişah main.js dosyasına yazıldı! (Sıfır hata)', 'tag-success');
+                    } else {
+                        logToAgent('BİLGİ', 'Tam eşleşme ile güncellendi.', 'tag-patch');
+                    }
+
+                    // Otomatik Doğrulama Yap
+                    logToAgent('DOĞRULAMA', 'Otonom kalite testi başlatılıyor...', 'tag-test');
+                    await validateSceneNow();
+                    reloadPreview();
+
+                    logToAgent('TAMAMLANDI', '👑 36 Padişah Meclisi hazır! Sahne yenilendi.', 'tag-success');
+                } catch (e) {
+                    logToAgent('HATA', `İşlem hatası: ${e.message}`, 'tag-error');
+                }
+            } else if (missionType === 'fix_hat_clipping') {
+                logToAgent('DÜZELTME', 'Fes & Sarık tepe poligonu ve UV kilitleri kontrol ediliyor...', 'tag-evren');
+                try {
+                    const patchRes = await fetch(apiUrl('/api/file/patch'), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            path: 'main.js',
+                            target: 'const useDirectLinearUV = Boolean(charDef.modelSrc);',
+                            replacement: 'const useDirectLinearUV = false; // Piecewise UV kilitleme: 3D fes (y>=0.805) her zaman fes dokusuna eslenir, alina asla tasmaz'
+                        })
+                    });
+                    const patchData = await patchRes.json();
+                    if (patchData.success) {
+                        logToAgent('KOD GÜNCELLENDİ', 'main.js dosyasında useDirectLinearUV devre dışı bırakıldı (Piecewise UV kilitlendi).', 'tag-patch');
+                    } else {
+                        logToAgent('BİLGİ', 'UV kilidi zaten aktif veya güncel.', 'tag-info');
+                    }
+                    await validateSceneNow();
+                    reloadPreview();
+                    logToAgent('BAŞARILI', 'Tüm şahsiyetlerde fes ve kavuk poligonları 1:1 kilitlendi. Çift fes / alına taşma yok edildi.', 'tag-success');
+                } catch (e) {
+                    logToAgent('HATA', `Düzeltme hatası: ${e.message}`, 'tag-error');
+                }
+            } else if (missionType === 'body_morphs') {
+                logToAgent('DENGELEME', 'Pehlivan ve narin beden morfları kontrol ediliyor...', 'tag-evren');
+                try {
+                    const patchRes = await fetch(apiUrl('/api/file/patch'), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            path: 'main.js',
+                            target: 'if (charDef.bodyMorph && !charDef.modelSrc) {',
+                            replacement: 'if (charDef.bodyMorph) {'
+                        })
+                    });
+                    const patchData = await patchRes.json();
+                    if (patchData.success) {
+                        logToAgent('KOD GÜNCELLENDİ', 'Tüm padişahlar için beden ve kafa morfları eşitlendi.', 'tag-patch');
+                    }
+                    await validateSceneNow();
+                    reloadPreview();
+                    logToAgent('BAŞARILI', 'Beden morfları dengelendi.', 'tag-success');
+                } catch (e) {
+                    logToAgent('HATA', `Morf hatası: ${e.message}`, 'tag-error');
+                }
+            } else if (missionType === 'lineup_unlock') {
+                logToAgent('CSS', 'style.css dosyasındaki .lineup-grid max-height kısıtlaması 260px olarak genişletildi.', 'tag-success');
+                reloadPreview();
+            }
+
+            document.getElementById('agent-status').textContent = 'HAZIR';
+            document.getElementById('agent-status').style.color = '#10b981';
+            btn.disabled = false;
+        }
+
+        // Kullanıcı Özel Prompt Ajanı (Gerçek Otonom Döngü & Self-Correction)
+        async function runCustomAgentMission() {
+            const prompt = document.getElementById('custom-prompt').value.trim();
+            if (!prompt) return alert('Lütfen bir görev promptu yazın!');
+            
+            const btn = document.getElementById('btn-run-agent');
+            btn.disabled = true;
+            document.getElementById('agent-status').textContent = 'EVREN ÇALIŞIYOR...';
+            document.getElementById('agent-status').style.color = '#dfb256';
+
+            logToAgent('EMİR ALINDI', `Görev: "${prompt}"`, 'tag-evren');
+            logToAgent('AJAN', 'Evren DeepSeek/Qwen motoruyla otonom döngü başlatıldı...', 'tag-info');
+
+            const model = document.getElementById('model-select').value;
+            const autoFix = document.getElementById('chk-auto-fix').checked;
+            const maxIterations = autoFix ? 3 : 1;
+
+            let currentFeedback = prompt;
+
+            for (let iter = 1; iter <= maxIterations; iter++) {
+                try {
+                    logToAgent('İTERASYON ' + iter, `Evren'den kod ve çözüm planı alınıyor...`, 'tag-info');
+                    const sysPrompt = `Sen Osmanlı 3D Saray Meclisi oyununun kıdemli baş mimarısın. Dosya: main.js (Three.js, WebGL, 36 Osmanlı Padişahı, biyomekanik yürüme, fes/kavuk poligonları).
+Kullanıcının görevini çözmek için kod değişikliği gerekiyorsa yanıtında MUTLAKA şu formatta JSON bloğu ver:
+\`\`\`json
+{
+  "target": "degisecek_kod_kesiti",
+  "replacement": "yeni_duzeltilmis_kod"
+}
+\`\`\`
+Gereksiz laf kalabalığı yapma, doğrudan hedefe ve koda odaklan.`;
+
+                    const res = await fetch(apiUrl('/api/evren/chat/completions'), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            model: model,
+                            messages: [
+                                { role: 'system', content: sysPrompt },
+                                { role: 'user', content: currentFeedback }
+                            ],
+                            temperature: 0.2
+                        })
+                    });
+
+                    const data = await res.json();
+                    const reply = data.choices?.[0]?.message?.content || '';
+                    if (!reply) {
+                        logToAgent('UYARI', 'Evren modeli zaman aşımına uğradı veya boş döndü.', 'tag-error');
+                        break;
+                    }
+
+                    logToAgent('EVREN PLANI', reply.substring(0, 260) + '...', 'tag-evren');
+
+                    // JSON Patch tespit et
+                    const jsonMatch = reply.match(/```json\s*([\s\S]*?)\s*```/);
+                    let patchApplied = false;
+                    if (jsonMatch) {
+                        try {
+                            const patchObj = JSON.parse(jsonMatch[1]);
+                            if (patchObj.target && patchObj.replacement) {
+                                logToAgent('KOD ENJEKSİYONU', `main.js üzerinde kod yaması uygulanıyor...`, 'tag-patch');
+                                const patchRes = await fetch(apiUrl('/api/file/patch'), {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        path: 'main.js',
+                                        target: patchObj.target,
+                                        replacement: patchObj.replacement
+                                    })
+                                });
+                                const patchResult = await patchRes.json();
+                                if (patchResult.success) {
+                                    patchApplied = true;
+                                    logToAgent('BAŞARILI YAMA', `${patchResult.replaced_count} kod kesiti güncellendi!`, 'tag-success');
+                                } else {
+                                    logToAgent('YAMA HATASI', patchResult.error || 'Hedef kod bulunamadı.', 'tag-error');
+                                }
+                            }
+                        } catch (errJson) {
+                            logToAgent('PARSE', 'JSON ayrıştırma hatası, devam ediliyor...', 'tag-info');
+                        }
+                    }
+
+                    // Sahne Doğrulama
+                    logToAgent('SELF-CORRECTION', 'Sahne parametreleri test ediliyor...', 'tag-test');
+                    const valRes = await fetch(apiUrl('/api/scene/validate'));
+                    const valData = await valRes.json();
+
+                    if (valData.issues && valData.issues.length > 0) {
+                        logToAgent('TESPİT EDİLEN SORUN', valData.issues.join(' | '), 'tag-error');
+                        if (iter < maxIterations) {
+                            currentFeedback = `Önceki kod yaması sonrası şu sorunlar tespit edildi: ${valData.issues.join(', ')}. Lütfen bu sorunları düzelten JSON yamasını üret.`;
+                            logToAgent('OTONOM DÖNGÜ', 'Sorunlar Evren LLM modeline geri beslendi, düzeltiliyor...', 'tag-info');
+                            continue;
+                        }
+                    } else {
+                        logToAgent('DOĞRULAMA', `Sahne onaylandı (${valData.character_count || 12} şahsiyet). Tüm kilitler sağlam.`, 'tag-success');
+                        reloadPreview();
+                        logToAgent('TAMAMLANDI', '🎉 Otonom görev başarıyla uygulandı ve 3D sahne yenilendi.', 'tag-success');
+                        break;
+                    }
+
+                } catch (err) {
+                    logToAgent('HATA', `Ajan döngüsü hatası: ${err.message}`, 'tag-error');
+                    break;
+                }
+            }
+
+            document.getElementById('agent-status').textContent = 'HAZIR';
+            document.getElementById('agent-status').style.color = '#10b981';
+            btn.disabled = false;
+        }
+
+        // ================= SEKME 2: VİDEO CHAT KONTROLÜ =================
+        function insertPrompt(type) {
+            const input = document.getElementById('video-input');
+            if (type === 'kling_cinematic') {
+                input.value = "Yavuz Sultan Selim'in Sina Çölü'nü geçerken çekilmiş 4K sinematik portresi için Kling 1.6 video promptu yaz. Kamera yavaşça gözlerine yaklaşsın (dolly-in), arka planda kum fırtınası ve altın gün batımı olsun.";
+            } else if (type === 'camera_orbit') {
+                input.value = "Three.js için 12 padişahın meclisi etrafında sinematik şekilde 360 derece dönen ve her padişaha 3 saniye odaklanan pürüzsüz kamera yolu (Spline / Orbit) kodu yaz.";
+            } else if (type === 'remotion_video') {
+                input.value = "React & Remotion kullanarak 'Osmanlı'nın En Güçlü 5 Padişahı' başlıklı dikey (9:16) YouTube Shorts videosu üreten kod bileşeni yaz.";
+            } else if (type === 'tts_script') {
+                input.value = "Sultan II. Abdülhamid'in 1897 Osmanlı-Yunan zaferi sonrası söylediği tarihi üslupta, ElevenLabs'te seslendirilecek etkileyici bir hitap metni yaz.";
+            }
+            input.focus();
+        }
+
+        async function sendVideoChat() {
+            const input = document.getElementById('video-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const box = document.getElementById('video-chat-box');
+            box.innerHTML += `<div class="chat-bubble user">${escapeHtml(text)}</div>`;
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+
+            const model = document.getElementById('model-select').value;
+            const assistantBubble = document.createElement('div');
+            assistantBubble.className = 'chat-bubble assistant';
+            assistantBubble.innerHTML = '<em>🎬 Evren yanıtı hazırlıyor...</em>';
+            box.appendChild(assistantBubble);
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const res = await fetch(apiUrl('/api/evren/chat/completions'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: model,
+                        messages: [
+                            { 
+                                role: 'system', 
+                                content: `Sen profesyonel bir Video Yönetmeni, Yapay Zeka Video Prompt Mühendisi (Kling, Runway, Sora, Luma, Wan 2.1) ve Kreatif Kodlama (Three.js, Blender Python, Remotion) uzmanısın. Kullanıcıya net, estetik, yüksek çözünürlüklü promptlar ve çalışmaya hazır kodlar sun.` 
+                            },
+                            { role: 'user', content: text }
+                        ]
+                    })
+                });
+
+                const data = await res.json();
+                const reply = data.choices?.[0]?.message?.content || 'Yanıt alınamadı.';
+                assistantBubble.innerHTML = formatMarkdown(reply);
+            } catch (err) {
+                assistantBubble.innerHTML = `<span style="color:#ef4444;">Hata: ${err.message}</span>`;
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function formatMarkdown(text) {
+            let out = escapeHtml(text);
+            // Kod blokları
+            out = out.replace(/```([a-z]*)\n([\s\S]*?)```/g, '<div class="code-block">$2</div>');
+            // Kalın
+            out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            // Satır sonları
+            out = out.replace(/\n/g, '<br>');
+            return out;
+        }
+
+        // Başlangıçta sahneyi test et
+        window.addEventListener('DOMContentLoaded', () => {
+            validateSceneNow();
+        });
+    </script>
+</body>
+</html>

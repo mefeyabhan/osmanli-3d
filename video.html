@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 EVREN Video & Sinematik Stüdyo</title>
+    <style>
+        :root {
+            --bg-dark: #0a0d14;
+            --bg-panel: #111622;
+            --bg-card: #182030;
+            --bg-input: #0e131d;
+            --border: #242f44;
+            --accent: #14b8a6;
+            --gold: #dfb256;
+            --gold-glow: rgba(223, 178, 86, 0.2);
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* SOL MENÜ - ŞABLONLAR */
+        .sidebar {
+            width: 320px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            gap: 14px;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .brand-badge {
+            background: rgba(20, 184, 166, 0.15);
+            border: 1px solid rgba(20, 184, 166, 0.4);
+            color: #2dd4bf;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+        .section-label {
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .preset-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s;
+            margin-bottom: 6px;
+            width: 100%;
+        }
+        .preset-btn:hover {
+            border-color: var(--accent);
+            background: rgba(20, 184, 166, 0.08);
+            transform: translateY(-1px);
+        }
+        .preset-btn h4 {
+            font-size: 12.5px;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+        .preset-btn p {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        /* ANA SOHBET ALANI */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-dark);
+            height: 100vh;
+        }
+        .topbar {
+            height: 54px;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            flex-shrink: 0;
+        }
+        .topbar-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .chat-bubble {
+            max-width: 82%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            word-break: break-word;
+            white-space: pre-wrap;
+            position: relative;
+        }
+        .chat-bubble.user {
+            align-self: flex-end;
+            background: #134e4a;
+            border: 1px solid #0f766e;
+            color: #f0fdfa;
+        }
+        .chat-bubble.assistant {
+            align-self: flex-start;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+        .code-box {
+            background: #090c12;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: 'Consolas', monospace;
+            font-size: 12.5px;
+            color: #38bdf8;
+            margin: 10px 0;
+            overflow-x: auto;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .copy-btn:hover {
+            color: #fff;
+            border-color: var(--gold);
+        }
+
+        .chat-input-container {
+            padding: 16px 20px;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .chat-input-container input {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+        .chat-input-container input:focus {
+            border-color: var(--accent);
+        }
+        .btn-send {
+            background: var(--accent);
+            color: #042f2e;
+            font-weight: 700;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13.5px;
+            transition: 0.15s;
+        }
+        .btn-send:hover {
+            background: #0d9488;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SOL KENAR ÇUBUĞU: HAZIR ŞABLONLAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>🎬 Video Stüdyosu</h1>
+            <span class="brand-badge">EVREN LLM</span>
+        </div>
+
+        <div style="font-size:12px; color:var(--text-muted);">
+            Kling, Runway, Sora, Luma, Wan 2.1 için prompt ve kod üretici.
+        </div>
+
+        <div class="section-label">⚡ Hızlı Video Şablonları</div>
+
+        <button class="preset-btn" onclick="useTemplate('kling_cinematic')">
+            <h4>🎥 Kling / Runway 4K Portre</h4>
+            <p>Padişahların tarihi portrelerinden sinematik 4K kamera geçiş promptu üretir.</p>
+        </button>
+
+        <button class="preset-btn" onclick="useTemplate('battle_scene')">
+            <h4>⚔️ Çaldıran / Mohaç Meydan Muharebesi</h4>
+            <p>Atlı yeniçeriler, dumanlar ve top atışlarıyla epik savaş sahnesi video promptu.</p>
+        </button>
+
+        <button class="preset-btn" onclick="useTemplate('camera_orbit')">
+            <h4>📐 Three.js / Blender Kamera Yolu</h4>
+            <p>3D meclis etrafında 360° dönen sinematik kamera scripti (JS/Python).</p>
+        </button>
+
+        <button class="preset-btn" onclick="useTemplate('remotion_shorts')">
+            <h4>🎞 Remotion / Shorts Video Kodu</h4>
+            <p>React ile otomatik dikey (9:16) video oluşturan kod bileşeni.</p>
+        </button>
+
+        <button class="preset-btn" onclick="useTemplate('elevenlabs_tts')">
+            <h4>🎙 ElevenLabs Tarihi Seslendirme</h4>
+            <p>Dönemsel ağız ve güçlü hitabetle yazılmış seslendirme metni.</p>
+        </button>
+
+        <div style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border);">
+            <a href="studio.html" style="display:block; text-align:center; background:var(--bg-card); border:1px solid var(--gold); color:var(--gold); padding:8px; border-radius:8px; text-decoration:none; font-size:12px; font-weight:600;">
+                👑 Oyun Mimarı'na Dön (Localhost)
+            </a>
+        </div>
+    </aside>
+
+    <!-- ANA SOHBET PENCERESİ -->
+    <main class="chat-main">
+        <header class="topbar">
+            <div class="topbar-info">
+                <span style="color:#10b981;">● Video Yönetmeni Aktif</span>
+                <span style="color:var(--text-muted);">| Model:</span>
+                <select id="model-select" style="background:var(--bg-card); border:1px solid var(--border); color:var(--text); padding:4px 8px; border-radius:6px; font-size:12px; outline:none;">
+                    <option value="qwen3.8-flash-next" selected>Qwen 3.8 Flash Next (Hızlı & Kararlı ⚡)</option>
+                    <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash (Ağır Düşünür)</option>
+                    <option value="glm-5.3">GLM 5.3</option>
+                </select>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button onclick="clearChatHistory()" style="background:transparent; border:1px solid var(--border); color:var(--text-muted); padding:3px 8px; border-radius:6px; font-size:11px; cursor:pointer;">🗑 Sohbeti Temizle</button>
+                <div style="font-size:12px; color:var(--gold);">
+                    Maliyet: 0 TL (Sınırsız Evren Tokeni)
+                </div>
+            </div>
+        </header>
+
+        <!-- SABİT KOD VİDEO PANELİ (ASLA KAYBOLMAZ & SOHBETİN ÜSTÜNDE SABİT) -->
+        <div id="pinned-video-panel" style="background:#0e121d; border-bottom:2px solid var(--gold); padding:12px 20px; box-shadow:0 4px 20px rgba(0,0,0,0.4); flex-shrink:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <strong style="color:var(--gold); font-size:14.5px;">🎬 Üretilen Video: Tom & Jerry (20 Sn, 600 Kare HD)</strong>
+                    <span style="font-size:11px; background:rgba(16,185,129,0.2); color:#34d399; padding:2px 8px; border-radius:99px; font-weight:700;">● RENDERLANDI & HAZIR</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button onclick="triggerRender()" id="btn-re-render" style="background:#2563eb; color:#fff; font-weight:700; border:none; padding:4px 12px; border-radius:6px; font-size:11.5px; cursor:pointer;">🚀 Kodu Çalıştır & Renderla</button>
+                    <a href="videos/tom_ve_jerry_kodla_uretildi.mp4" download style="text-decoration:none; background:var(--gold); color:#120f06; font-weight:700; padding:4px 10px; border-radius:6px; font-size:11.5px;">⬇ MP4 İndir</a>
+                    <button onclick="toggleVideoPanel()" id="btn-toggle-video" style="background:var(--bg-card); border:1px solid var(--border); color:var(--text-muted); padding:4px 8px; border-radius:6px; font-size:11.5px; cursor:pointer;">Gizle / Göster</button>
+                </div>
+            </div>
+
+            <div id="video-wrapper" style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+                <video id="main-video-player" controls autoplay loop style="width:480px; max-width:100%; height:270px; border-radius:8px; border:1px solid var(--border); background:#000;">
+                    <source src="videos/tom_ve_jerry_kodla_uretildi.mp4?v=2" type="video/mp4">
+                    Tarayıcınız video oynatmayı desteklemiyor.
+                </video>
+                <div style="flex:1; min-width:240px; font-size:12px; color:var(--text-muted); display:flex; flex-direction:column; gap:6px;">
+                    <div>📁 <strong>Diskteki Dosya Yolu:</strong></div>
+                    <code style="background:#090c12; padding:6px 10px; border-radius:6px; border:1px solid var(--border); color:#38bdf8; word-break:break-all;">D:\Yedek\Masa üstü\antigravity2026\oyuntarih\videos\tom_ve_jerry_kodla_uretildi.mp4</code>
+                    <div style="color:var(--text); margin-top:4px;">⏱ Süre: 20 Saniye (600 Kare) | 1280x720 HD | Sesli (Caz + Foley FX)</div>
+                    <div style="font-size:11px; color:#10b981;">✓ Hollywood mimarisi: Katmanlı karakterler, 3D delikli peynir, un patlaması & ses sentezi.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-bubble assistant">
+                <strong>🎬 EVREN Video & Kreatif Kod Stüdyosu</strong><br>
+                Python, OpenCV ve FFmpeg motoru bilgisayarına tam entegre edildi. Artık istediğin animasyonu, sahneyi veya kamera hareketini kodla doğrudan gerçek <code>.mp4</code> video dosyası olarak renderlayabilirsin!
+            </div>
+        </div>
+
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" placeholder="Video veya kod isteğinizi yazın... (Enter'a basın)" onkeydown="if(event.key==='Enter') sendMessage()">
+            <button class="btn-send" onclick="sendMessage()">Gönder</button>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = window.location.origin;
+        const IS_LOCAL_PYTHON = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+        function apiUrl(ep) {
+            if (IS_LOCAL_PYTHON) return API_BASE + ep;
+            if (ep === '/api/evren/chat/completions') return 'api.php?action=evren_chat';
+            if (ep === '/api/video/render') return 'api.php?action=video_render';
+            return ep;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedChat = localStorage.getItem('evren_video_chat_history');
+            if (savedChat) {
+                document.getElementById('chat-messages').innerHTML = savedChat;
+            }
+        });
+
+        function clearChatHistory() {
+            if (confirm('Sohbet geçmişi silinsin mi?')) {
+                localStorage.removeItem('evren_video_chat_history');
+                location.reload();
+            }
+        }
+
+        async function triggerRender() {
+            const btn = document.getElementById('btn-re-render');
+            btn.disabled = true;
+            btn.textContent = '⏳ Renderlanıyor... (Lütfen bekleyin)';
+            try {
+                const res = await fetch(apiUrl('/api/video/render'), { method: 'POST' });
+                const data = await res.json();
+                if (data.success) {
+                    let secondsLeft = 32;
+                    const timer = setInterval(() => {
+                        secondsLeft--;
+                        if (secondsLeft > 0) {
+                            btn.textContent = `⏳ Kareler işleniyor (${secondsLeft}s)...`;
+                        } else {
+                            clearInterval(timer);
+                            const player = document.getElementById('main-video-player');
+                            player.src = 'videos/tom_ve_jerry_kodla_uretildi.mp4?v=' + Date.now();
+                            player.play();
+                            btn.disabled = false;
+                            btn.textContent = '🚀 Kodu Çalıştır & Renderla';
+                        }
+                    }, 1000);
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = 'Hata: ' + (data.error || 'Başlatılamadı');
+                }
+            } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Bağlantı Hatası: ' + err.message;
+            }
+        }
+
+        function toggleVideoPanel() {
+            const wrap = document.getElementById('video-wrapper');
+            const btn = document.getElementById('btn-toggle-video');
+            if (wrap.style.display === 'none') {
+                wrap.style.display = 'flex';
+                btn.textContent = 'Gizle';
+            } else {
+                wrap.style.display = 'none';
+                btn.textContent = 'Videoyu Göster';
+            }
+        }
+
+        function useTemplate(type) {
+            const input = document.getElementById('chat-input');
+            if (type === 'kling_cinematic') {
+                input.value = "Yavuz Sultan Selim'in Sina Çölü'nü geçerken çekilmiş 4K sinematik portresi için Kling 1.6 video promptu yaz. Kamera yavaşça gözlerine yaklaşsın (dolly-in), arka planda kum fırtınası ve altın gün batımı olsun.";
+            } else if (type === 'battle_scene') {
+                input.value = "1514 Çaldıran Meydan Muharebesi için Runway Gen-3 video promptu hazırla: Dumanlar arasından beliren Osmanlı sipahileri, zırhlar üzerindeki ışık yansımaları, 35mm sinema lensi, 60fps akıcı hareket.";
+            } else if (type === 'camera_orbit') {
+                input.value = "Three.js için 12 padişahın meclisi etrafında sinematik şekilde 360 derece dönen ve her padişaha 3 saniye odaklanan pürüzsüz kamera yolu (Spline / Orbit) kodu yaz.";
+            } else if (type === 'remotion_shorts') {
+                input.value = "React & Remotion kullanarak 'Osmanlı'nın En Güçlü 5 Padişahı' başlıklı dikey (9:16) YouTube Shorts videosu üreten kod bileşeni yaz.";
+            } else if (type === 'elevenlabs_tts') {
+                input.value = "Sultan II. Abdülhamid'in 1897 Osmanlı-Yunan zaferi sonrası söylediği tarihi üslupta, ElevenLabs'te seslendirilecek etkileyici bir hitap metni yaz.";
+            }
+            input.focus();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const box = document.getElementById('chat-messages');
+            box.innerHTML += `<div class="chat-bubble user">${escapeHtml(text)}</div>`;
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+
+            let model = document.getElementById('model-select').value;
+            const assistantBubble = document.createElement('div');
+            assistantBubble.className = 'chat-bubble assistant';
+            assistantBubble.innerHTML = '<em>🎬 Evren senaryo ve video parametrelerini işliyor (10-15 sn)...</em>';
+            box.appendChild(assistantBubble);
+            box.scrollTop = box.scrollHeight;
+
+            async function queryEvren(m) {
+                const res = await fetch(apiUrl('/api/evren/chat/completions'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: m,
+                        messages: [
+                            { 
+                                role: 'system', 
+                                content: `Sen dünya standartlarında bir Video Yönetmeni ve Yapay Zeka Video Prompt Mühendisisin (Kling 1.6, Sora, Runway, Luma, Wan 2.1). Kullanıcının istediği sahneyi analiz et, saniye saniye kamera hareketlerini, ışık, lens ve mikro-fizik parametrelerini açıkla. En sonda Kling ve Sora için doğrudan kopyalanabilir İngilizce ve Türkçe master prompt blokları ver.` 
+                            },
+                            { role: 'user', content: text }
+                        ]
+                    })
+                });
+                return await res.json();
+            }
+
+            try {
+                let data = await queryEvren(model);
+                
+                // DeepSeek yanıt vermezse veya 502/zaman aşımı verirse hemen Qwen'e geç
+                if ((!data.choices || data.error) && model !== 'qwen3.8-flash-next') {
+                    assistantBubble.innerHTML = '<em>⚡ DeepSeek meşgul, daha hızlı olan Qwen 3.8 Flash modeline bağlanılıyor...</em>';
+                    data = await queryEvren('qwen3.8-flash-next');
+                }
+
+                if (data.error) {
+                    assistantBubble.innerHTML = `<span style="color:#ef4444;">Sunucu Hatası: ${data.error.message || JSON.stringify(data.error)}</span>`;
+                    return;
+                }
+
+                const msg = data.choices?.[0]?.message;
+                const reply = msg?.content || msg?.reasoning || 'Boş yanıt döndü.';
+                
+                let html = formatMarkdown(reply);
+                html += `
+                <div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="https://klingai.com" target="_blank" style="background:#ef4444; color:#fff; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px;">
+                        🎥 Kling AI'da Ücretsiz Renderla (66 Kredi/Gün) ↗
+                    </a>
+                    <a href="https://lumalabs.ai/dream-machine" target="_blank" style="background:#8b5cf6; color:#fff; text-decoration:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px;">
+                        ⚡ Luma Dream Machine'de Renderla ↗
+                    </a>
+                </div>`;
+                assistantBubble.innerHTML = html;
+            } catch (err) {
+                assistantBubble.innerHTML = `<span style="color:#ef4444;">Bağlantı Hatası: ${err.message}</span>`;
+            }
+            box.scrollTop = box.scrollHeight;
+            localStorage.setItem('evren_video_chat_history', box.innerHTML);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function formatMarkdown(text) {
+            let out = escapeHtml(text);
+            // Kod blokları
+            out = out.replace(/```([a-z]*)\n([\s\S]*?)```/g, '<div class="code-box"><button class="copy-btn" onclick="copyCode(this)">Kopyala</button>$2</div>');
+            // Kalın
+            out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+            // Satır sonları
+            out = out.replace(/\n/g, '<br>');
+            return out;
+        }
+
+        function copyCode(btn) {
+            const code = btn.parentElement.innerText.replace('Kopyala', '').trim();
+            navigator.clipboard.writeText(code);
+            btn.textContent = 'Kopyalandı!';
+            setTimeout(() => btn.textContent = 'Kopyala', 2000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+{
+  "status": "paused",
+  "active_task_index": 1,
+  "completed_tasks": [
+    "palace_marble_floor"
+  ],
+  "changelog": [
+    {
+      "time": "14:11:58",
+      "icon": "🚀",
+      "text": "Görsel & Teknik Denetimli Motor başlatıldı"
+    },
+    {
+      "time": "14:11:58",
+      "icon": "⚙️",
+      "text": "Başlandı: Topkapı Sarayı Mermer Zemin Kaplaması & Cilalı Yansıma"
+    },
+    {
+      "time": "14:12:15",
+      "icon": "👁️",
+      "text": "Tarayıcı & görsel şapka kontrolü yapılıyor: Topkapı Sarayı Mermer Zemin Kaplaması & Cilalı Yansıma"
+    },
+    {
+      "time": "14:12:59",
+      "icon": "✅",
+      "text": "Onaylandı & Bitti: Topkapı Sarayı Mermer Zemin Kaplaması & Cilalı Yansıma (Sorun yoksa kısa özet, varsa tespit edilen görsel hatay)"
+    },
+    {
+      "time": "14:13:11",
+      "icon": "⚙️",
+      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
+    },
+    {
+      "time": "14:13:57",
+      "icon": "🔄",
+      "text": "Bitmeden geçilmiyor, tekrar denenecek: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
+    },
+    {
+      "time": "14:14:15",
+      "icon": "⚙️",
+      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
+    },
+    {
+      "time": "14:15:00",
+      "icon": "⏳",
+      "text": "Evren yoğunluk molası (12sn)"
+    },
+    {
+      "time": "14:15:33",
+      "icon": "🔄",
+      "text": "Bitmeden geçilmiyor, tekrar denenecek: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
+    },
+    {
+      "time": "14:15:51",
+      "icon": "⚙️",
+      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
+    },
+    {
+      "time": "14:16:09",
+      "icon": "⏸️",
+      "text": "Kullanıcı tarafından duraklatıldı"
+    },
+    {
+      "time": "14:20:31",
+      "icon": "🚀",
+      "text": "Görsel & Teknik Denetimli Motor başlatıldı"
+    },
+    {
+      "time": "14:20:31",
+      "icon": "⚙️",
+      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
+    },
+    {
+      "time": "14:20:57",
+      "icon": "⏸️",
+      "text": "Kullanıcı tarafından duraklatıldı"
+    },
+    {
+      "time": "14:22:21",
+      "icon": "🚀",
+      "text": "Görsel & Teknik Denetimli Motor başlatıldı"
+    },
+    {
+      "time": "14:22:21",
+      "icon": "⚙️",
+      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
+    },
+    {
+      "time": "14:22:58",
+      "icon": "⏸️",
+      "text": "Kullanıcı tarafından duraklatıldı"
+    },
+    {
+      "time": "14:24:15",
+      "icon": "🚀",
+      "text": "Görsel & Teknik Denetimli Motor başlatıldı"
+    },
+    {
+      "time": "14:24:15",
+      "icon": "⚙️",
+      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
+    },
+    {
+      "time": "14:25:44",
+      "icon": "⏳",
+      "text": "Evren yoğunluk molası (12sn)"
+    },
+    {
+      "time": "14:26:13",
+      "icon": "⏸️",
+      "text": "Kullanıcı tarafından duraklatıldı"
+    }
+  ],
+  "roadmap": [
+    {
+      "id": "palace_marble_floor",
+      "title": "Topkapı Sarayı Mermer Zemin Kaplaması & Cilalı Yansıma",
+      "description": "buildGrandPalaceRoom() içindeki koyu zemini (0x16131c) krem/beyaz damarlı Osmanlı saray mermerine dönüştür ve hafif parlak roughness/metalness ayarı ver.",
+      "file": "main.js",
+      "anchor": "function buildGrandPalaceRoom()"
+    },
+    {
+      "id": "palace_columns",
+      "title": "Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı",
+      "description": "buildGrandPalaceRoom() içine padişahların arkasına (z = -2.4) mermer gövdeli, altın varak başlıklı 8 adet görkemli Osmanlı sütunu ve saray duvarı ekle.",
+      "file": "main.js",
+      "anchor": "function buildGrandPalaceRoom()"
+    },
+    {
+      "id": "palace_torches",
+      "title": "Titrek Saray Meşaleleri ve Sıcak Turuncu Işık",
+      "description": "buildGrandPalaceRoom() içine sütunların yanına sıcak turuncu ışık saçan saray meşaleleri (PointLight + alev küresi) ekle.",
+      "file": "main.js",
+      "anchor": "function buildGrandPalaceRoom()"
+    },
+    {
+      "id": "living_animations",
+      "title": "Yaşayan Karakterler: Canlı Nefes & Nöbet Salınımı",
+      "description": "animate() döngüsünde activeCharacters içindeki konuşmayan karakterlere hafif göğüs kabartma nefes alma (uTorsoPuff) animasyonu ekle.",
+      "file": "main.js",
+      "anchor": "function animate()"
+    },
+    {
+      "id": "crystal_chandelier",
+      "title": "Dev Kristal Saray Avizesi ve Altın Ambiyans",
+      "description": "buildGrandPalaceRoom() içine tavana (y = 3.8, z = 0) altın halkalı ve kristal küreli görkemli bir saray avizesi ekle.",
+      "file": "main.js",
+      "anchor": "function buildGrandPalaceRoom()"
+    }
+  ],
+  "last_update": 1794914773.2846477
+}

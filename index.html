@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Osmanlı Sarayı - Büyük Meclis & Son 7 Padişah (11 Şahsiyet)</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script>
+        if (new URLSearchParams(window.location.search).get('preview') === '1') {
+            document.addEventListener('DOMContentLoaded', () => {
+                const p = document.querySelector('.panel');
+                if (p) p.style.display = 'none';
+            });
+        }
+    </script>
+</head>
+<body>
+    <div id="webgl-container"></div>
+
+    <div id="loading">Meclis toplanıyor…</div>
+
+    <div class="panel">
+        <a href="studio.html" style="display:flex; align-items:center; justify-content:center; gap:6px; background:linear-gradient(135deg, #dfb256, #b4852c); color:#120f06; text-decoration:none; font-weight:700; font-size:12px; padding:7px 10px; border-radius:7px; margin-bottom:10px; box-shadow:0 0 10px rgba(223,178,86,0.3); border:1px solid #ffd875;">
+            👑 Otonom Saray Mimarı & Video Stüdyosu (Yeni)
+        </a>
+        <h1 id="char-name">👑 Büyük Osmanlı & Türkiye Meclisi</h1>
+        <p class="sub" id="char-title">Yavuz Sultan Selim'den 1950'ye (12 Tarihî Şahsiyet)</p>
+        <div class="era-badge" id="char-era">1512 - 1950 · Klasik Çağ, Tanzimat & Millî Mücadele</div>
+
+        <!-- Sahne Seçimi -->
+        <div class="group">
+            <div class="label">Sahne Modu</div>
+            <div class="char-selector">
+                <button data-mode="lineup" class="active">🏛 12'li Meclis (Yan Yana)</button>
+                <button data-mode="dual">👥 İkili Meclis</button>
+            </div>
+        </div>
+
+        <!-- Meclisteki 12 Kişiye Hızlı Odaklanma -->
+        <div class="group" id="lineup-focus-group">
+            <div class="label">Kişiye Yaklaş (12 Şahsiyet)</div>
+            <div id="lineup-selector" class="lineup-grid"></div>
+        </div>
+
+        <!-- Kamera Görünümü -->
+        <div class="group">
+            <div class="label">Kamera Görünümü</div>
+            <div id="cam-buttons"></div>
+        </div>
+
+        <!-- Hareket, Koşu Analizi & Tam Vücut Mimik Sistemi -->
+        <div class="group" id="walk-group">
+            <div class="label">Hareket, Koşu & Mimik Analizi</div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 5px;">
+                <button id="btn-walk" class="action-btn">🚶 Yürü</button>
+                <button id="btn-brisk" class="action-btn">⚡ Acele Yürü</button>
+                <button id="btn-run" class="action-btn">🏃 Koş (Run)</button>
+            </div>
+            <button id="btn-rage" class="action-btn wide" style="background: linear-gradient(135deg, #7f1d1d, #b91c1c); border-color: #f87171;">😤 Celallen / Kaş Çat &rarr; "Peki Paşa..." Mimik Sahnesi</button>
+        </div>
+
+        <!-- Modüler 3D Eşya Kontrolü (Gözlük) -->
+        <div class="group" id="glasses-group">
+            <div class="label">Modüler 3D Eşya</div>
+            <button id="btn-toggle-glasses">👓 3D Altın Gözlüğü Çıkar</button>
+        </div>
+
+        <!-- Meclis Konuşma & Doğal Dudak Hareketi -->
+        <div class="group">
+            <div class="label">Tarihsel Hitap (Gerçek Stüdyo Sesi & Dudak)</div>
+            <div id="speech-buttons"></div>
+        </div>
+
+        <!-- Görünüm Seçenekleri -->
+        <div class="group">
+            <div class="label">Görünüm</div>
+            <button id="btn-spin">360° Otomatik Dön</button>
+        </div>
+
+        <!-- Serbest Gezinme & Uçuş Rehberi -->
+        <div class="keyboard-guide">
+            <div class="guide-title">🎮 Serbest Uçuş & Gezinme (WASD)</div>
+            <div class="guide-keys">
+                <span><b>W / S</b>: İleri / Geri</span>
+                <span><b>A / D</b>: Sola / Sağa</span>
+                <span><b>Space / E</b>: Yüksel</span>
+                <span><b>Q</b>: Alçal</span>
+                <span><b>Shift</b>: Hızlı Uçuş</span>
+            </div>
+        </div>
+
+        <p class="hint">🖱 Sol tık + sürükle: 360° Çevir · Tekerlek: Yaklaş · Sağ tık: Kaydır</p>
+    </div>
+
+    <div id="subtitle"></div>
+
+    <script type="module" src="main.js?v=23"></script>
+</body>
+</html>

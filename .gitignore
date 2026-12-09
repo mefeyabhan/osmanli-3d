@@ -1,0 +1,34 @@
+# Secrets & Local Env (ASLA GitHub'a gitmez!)
+.env
+*.env
+*.log
+autodev.pid
+
+# Eski anahtar içeren araçlar & yerel sunucular
+evren_chat.html
+CLAUDE_CODE_EVREN_BASLAT.bat
+EVREN_SOHBET_BASLAT.bat
+tools/evren_ai.py
+tools/evren_fes_goz_report.py
+tools/evren_hat_report.py
+tools/evren_inspect.py
+tools/evren_master_report.py
+tools/evren_perf_report.py
+tools/serve.py
+
+# Geçici çıktı, yedek, video ve yüksek boyutlu klasörler
+backups/
+test_shots/
+scratch/
+videos/
+models/original_highpoly/
+models/backup_textures/
+
+# Kök dizindeki eski test/debug görsel ve ses dosyaları
+/*.png
+/*.jpg
+/*.mp3
+/*.txt
+/*.md
+!README.md
+!OYUN_GELISTIRME_RAPORU.md

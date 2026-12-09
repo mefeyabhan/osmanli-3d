@@ -1,0 +1,64 @@
+name: Evren Cloud Critic & Builder Loop
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: 'Max cloud loop runtime in minutes (max ~330)'
+        required: false
+        default: '310'
+  schedule:
+    # Her 6 saatte bir PC kapalıyken otomatik tur başlatır
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  autonomous-critic-builder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Python dependencies & Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install playwright pillow paramiko
+          playwright install chromium
+          playwright install-deps chromium || true
+
+      - name: Run Cloud Critic & Builder Loop (0 PC Load)
+        env:
+          EVREN_API_KEY: ${{ secrets.EVREN_API_KEY }}
+          EVREN_BASE_URL: https://evren-llmapi.ssyz.org.tr/v1
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASS: ${{ secrets.SFTP_PASS }}
+          REMOTE_DIR: /home/dakkadac/public_html/games/osmanli
+          MAX_RUNTIME_MINUTES: ${{ github.event.inputs.max_minutes || '310' }}
+          MIN_PASS_SCORE: '92'
+        run: |
+          python -u tools/cloud_critic_builder.py
+
+      - name: Upload Cloud QA Inspection Grids as Job Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-inspection-sheets
+          path: backups/cloud_qa/*.png
+          retention-days: 7
