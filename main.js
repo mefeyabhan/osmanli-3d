@@ -876,7 +876,7 @@ function buildSelimiTurbanMesh(charDef, frontTex, backTex, pxPerUnit, uvMaxY, im
     const pyToY = (py) => uvMaxY - ((py - imgTop) / (imgHatBrim - imgTop)) * (uvMaxY - yBrim);
     const pts = [];
     // alttan içeri kıvrılan dudak/alın kapanışı (boşluk/kırmızı şerit görünmez)
-    pts.push(new THREE.Vector2(0.032, yBrim + 0.001));
+    pts.push(new THREE.Vector2(0.032, yBrim + 0.005));
     // alttan yukarı: (yarıçap, y)
     for (let i = prof.length - 1; i >= 0; i--) {
         const [py, hw] = prof[i];

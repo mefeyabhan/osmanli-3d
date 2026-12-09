@@ -3,8 +3,8 @@
   "status": "running",
   "mode": "cloud_critic_builder",
   "best_score": 96,
-  "iteration": 16,
-  "queue_index": 8,
+  "iteration": 25,
+  "queue_index": 0,
   "passed_characters": [
     "mahmud2"
   ],
@@ -147,15 +147,80 @@
       "time": "22:15:52",
       "icon": "🏆",
       "text": "[enver] Tur 16 Çift-Hakem ONAY (v31, 85/100): qwen3-vl-30b: B (85) B, A'ya göre yüz detaylarında daha net ve kus | gemma-4-31b: B ("
+    },
+    {
+      "time": "22:18:44",
+      "icon": "🔄",
+      "text": "[mustafa_kemal] Tur 17 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:20:15",
+      "icon": "🔄",
+      "text": "[mustafa_kemal] Tur 18 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:20:20",
+      "icon": "⏭️",
+      "text": "[mustafa_kemal] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "22:23:30",
+      "icon": "🔄",
+      "text": "[abdulaziz] Tur 19 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:25:02",
+      "icon": "🔄",
+      "text": "[abdulaziz] Tur 20 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:25:08",
+      "icon": "⏭️",
+      "text": "[abdulaziz] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "22:28:33",
+      "icon": "🔄",
+      "text": "[vahdettin] Tur 21 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:30:41",
+      "icon": "🔄",
+      "text": "[vahdettin] Tur 22 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:30:46",
+      "icon": "⏭️",
+      "text": "[vahdettin] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "22:35:49",
+      "icon": "🔄",
+      "text": "[walk_cycle] Tur 23 A/B reddedildi: qwen3-vl-30b_swap ESKİ'yi (A) seçti: [swap] Yeni versiyon (A) bacak hareketlerinde lastik gibi "
+    },
+    {
+      "time": "22:37:09",
+      "icon": "⏳",
+      "text": "[walk_cycle] Tur 24: Builder yama üretemedi"
+    },
+    {
+      "time": "22:37:13",
+      "icon": "⏭️",
+      "text": "[walk_cycle] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "22:40:28",
+      "icon": "🏆",
+      "text": "[yavuz] Tur 25 Çift-Hakem ONAY (v32, 85/100): qwen3-vl-30b: B (85) B, A'ya göre daha temiz ve kusursuz, yüz hatl | gemma-4-31b: B ("
     }
   ],
   "last_critic": {
-    "target": "enver",
+    "target": "yavuz",
     "score": 88,
     "needs_fix": true,
     "main_defect": "Başlık / Kavuk / Ekstra Fes hatası",
     "fix_area": "buildSelimiTurbanMesh",
-    "human_direction": "Kavuk altındaki kırmızı fes şeridini referansla uyumlu hale getir, fesin üst kısmında daralma eksikliği var, kavuk ile fes arasındaki geçişte aşırı genişlik var, fesin alt kısmını daha dar ve düzgün bir şekilde alna indir"
+    "human_direction": "kavuk altındaki kırmızı fes şeridini referansla uyumlu hale getir, fesin üst kısmında daralma eksik, beyaz kavukla kırmızı fes arasında boşluk var, fesin alt kısmını daha sıkı oturt ve kavuk ile fes arasındaki geçişte dokuya uygun bir geçiş oluştur"
   },
-  "last_update": 1796854552.4279299
+  "last_update": 1796856028.7944205
 }
