@@ -357,9 +357,12 @@ def run_harsh_critic(sheets, iteration):
 4. Görsel (`qa_walk_filmstrip`): 2 karakterin (Abdülhamid & II. Mahmud) 6 karelik yürüyüş film şeridi.
 
 ŞU KUSURLARI ACIMASIZCA ARA VE PUAN KIR (her kusur ciddi puan düşürür):
-A) KONUŞMA HATASI (`qa_12_speaking`): Reşat dahil HERHANGİ BİR karakterde ağız deliği dudağın yerinde değil de beyaz sakalın, çenenin veya bıyığın yanlış yerinde mi açılıyor? ("sakaldan konuşuyor" hatası varsa max 65 puan ver!)
-B) BAŞLIK / KAVUK HATASI (`qa_12_idle_front` & `angle`): Yavuz'un beyaz kavuğunun altında/alında ince beyaz-kırmızı çizgi, boşluk veya taşma var mı? Kanuni'nin türbanı altında keskin çizgi veya göz sıkışması var mı? Fesler kafaya tam oturmuş mu?
-C) YÜZ & OMUZ HATASI: Göz altında siyah çürük/gölge lekesi, burun kayması veya omuzların arkasında ceket dışına taşan siyah arka plan kutusu var mı?
+A) KULLANICI ÖNCELİKLİ ŞAPKA KRİZİ (`qa_12_idle_front` & `angle`):
+   - `yavuz` (Yavuz Sultan Selim): Beyaz kavuğunun ALTINDA alnının üstünde kırmızı fes/börk şeridi ve kavuk alt boşluğu var! Kavuk alna sıfır oturmalı, kırmızı alt şerit/boşluk görünmemeli (`yBrim` / `turbanProfile` / `imgHatBrim` düzeltilmeli).
+   - `abdulmecid` (Abdülmecid): Fes üstündeki sorguç tüyü tepeden kırpılmış/geniş kalmış ve omuz/yaka arkasında siyah arka plan üçgeni taşıyor! (`fezScale` + `shoulderDrop` + omuz kesimi düzeltilmeli).
+   - `suleyman` ve diğer fesli/kalpaklılarda şapka alına tam oturmalı, çift katman/taşma olmamalı.
+B) KONUŞMA HATASI (`qa_12_speaking`): Reşat dahil HERHANGİ BİR karakterde ağız deliği dudağın yerinde değil de beyaz sakalın, çenenin veya bıyığın yanlış yerinde mi açılıyor? ("sakaldan konuşuyor" hatası varsa max 65 puan ver!)
+C) YÜZ & OMUZ HATASI: Göz altında siyah çürük/gölge lekesi, burun kayması veya omuzların/yakanın arkasında ceket dışına taşan siyah arka plan üçgeni/kutusu (`mahmud2`, `abdulmecid`, `murad5`, `enver`, `mustafa_kemal`) var mı?
 D) YÜRÜYÜŞ FİLM ŞERİDİ (`qa_walk_filmstrip`): Bacaklar/dizler/bilekler/kollar bükülürken poligon kırılması, ayak kayması, robot gibi donukluk veya omuz yırtılması var mı?
 
 KARAR VE BİRİM KURALI:
@@ -621,6 +624,7 @@ def main():
     st = load_state()
     st['status'] = 'running'
     st['mode'] = 'cloud_critic_builder'
+    add_changelog(st, "🚨", "KULLANICI UYARISI İLETİLDİ: Şapka krizi (Yavuz kavuk altı kırmızı şerit, Abdülmecid fes & yaka siyah üçgeni) acil öncelik!")
     save_state(st)
 
     port = 8090
