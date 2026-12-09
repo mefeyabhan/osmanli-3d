@@ -218,118 +218,122 @@ def capture_4_inspection_sheets(port=8090):
     p_speak = os.path.join(QA_DIR, 'qa_12_speaking.png')
     p_walk = os.path.join(QA_DIR, 'qa_walk_filmstrip.png')
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(
-            headless=True,
-            args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--no-sandbox']
-        )
-        page = browser.new_page(viewport={'width': 1280, 'height': 720})
-        page.on('pageerror', lambda e: errors.append(str(e)))
-        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-        page.on('response', lambda r: failed.append(f"{r.status}: {r.url}") if r.status >= 400 else None)
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(
+                headless=True,
+                args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--no-sandbox']
+            )
+            try:
+                page = browser.new_page(viewport={'width': 1280, 'height': 720})
+                page.on('pageerror', lambda e: errors.append(str(e)))
+                page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+                page.on('response', lambda r: failed.append(f"{r.status}: {r.url}") if r.status >= 400 else None)
 
-        page.goto(f'http://127.0.0.1:{port}/index.html?preview=1&t={int(time.time())}', wait_until='domcontentloaded', timeout=45000)
-        page.wait_for_function("() => window.activeCharacters && window.activeCharacters.length === 12", timeout=45000)
-        page.evaluate("() => { window.freezeAnimation = true; }")
-        page.wait_for_timeout(150)
+                page.goto(f'http://127.0.0.1:{port}/index.html?preview=1&t={int(time.time())}', wait_until='domcontentloaded', timeout=60000)
+                page.wait_for_function("() => window.activeCharacters && window.activeCharacters.length === 12", timeout=90000)
+                page.evaluate("() => { window.freezeAnimation = true; }")
+                page.wait_for_timeout(150)
 
-        if errors or failed:
-            browser.close()
-            return False, f"Runtime/404 hatası: errors={errors[:2]} failed={failed[:2]}", {}
+                if errors or failed:
+                    return False, f"Runtime/404 hatası: errors={errors[:2]} failed={failed[:2]}", {}
 
-        W, H = 300, 300
-        g_front = Image.new('RGB', (4 * W, 3 * H), (14, 13, 18))
-        g_angle = Image.new('RGB', (4 * W, 3 * H), (14, 13, 18))
-        g_speak = Image.new('RGB', (4 * W, 3 * H), (14, 13, 18))
+                W, H = 300, 300
+                g_front = Image.new('RGB', (4 * W, 3 * H), (14, 13, 18))
+                g_angle = Image.new('RGB', (4 * W, 3 * H), (14, 13, 18))
+                g_speak = Image.new('RGB', (4 * W, 3 * H), (14, 13, 18))
 
-        for idx, cid in enumerate(CHARS_12):
-            r, c = idx // 4, idx % 4
-            # 1) Idle Front Close-Up (scaled by realHeight so short & tall heads center cleanly)
-            page.evaluate("""(cid) => {
-                const ch = window.activeCharacters.find(x => x.id === cid);
-                if (!ch) return;
-                window.applyMouthMovement(ch, 0.0);
-                const px = ch.model.position.x;
-                const hy = (ch.def?.realHeight || 1.74) * 0.87;
-                window.camera.position.set(px + 0.03, hy + 0.04, 0.72);
-                window.controls.target.set(px, hy - 0.02, 0.0);
-                window.controls.update();
-                window.renderer.render(window.scene, window.camera);
-            }""", cid)
-            page.screenshot(path=tmp_shot)
-            im = Image.open(tmp_shot).crop((240, 40, 1000, 680)).resize((W, H))
-            ImageDraw.Draw(im).text((8, 6), cid, fill=(255, 230, 80))
-            g_front.paste(im, (c * W, r * H))
+                for idx, cid in enumerate(CHARS_12):
+                    r, c = idx // 4, idx % 4
+                    # 1) Idle Front Close-Up
+                    page.evaluate("""(cid) => {
+                        const ch = window.activeCharacters.find(x => x.id === cid);
+                        if (!ch) return;
+                        window.applyMouthMovement(ch, 0.0);
+                        const px = ch.model.position.x;
+                        const hy = (ch.def?.realHeight || 1.74) * 0.87;
+                        window.camera.position.set(px + 0.03, hy + 0.04, 0.72);
+                        window.controls.target.set(px, hy - 0.02, 0.0);
+                        window.controls.update();
+                        window.renderer.render(window.scene, window.camera);
+                    }""", cid)
+                    page.screenshot(path=tmp_shot)
+                    im = Image.open(tmp_shot).crop((240, 40, 1000, 680)).resize((W, H))
+                    ImageDraw.Draw(im).text((8, 6), cid, fill=(255, 230, 80))
+                    g_front.paste(im, (c * W, r * H))
 
-            # 2) Idle 3/4 Side View
-            page.evaluate("""(cid) => {
-                const ch = window.activeCharacters.find(x => x.id === cid);
-                if (!ch) return;
-                const px = ch.model.position.x;
-                const hy = (ch.def?.realHeight || 1.74) * 0.87;
-                window.camera.position.set(px + 0.48, hy + 0.04, 0.54);
-                window.controls.target.set(px, hy - 0.02, 0.02);
-                window.controls.update();
-                window.renderer.render(window.scene, window.camera);
-            }""", cid)
-            page.screenshot(path=tmp_shot)
-            im2 = Image.open(tmp_shot).crop((240, 40, 1000, 680)).resize((W, H))
-            ImageDraw.Draw(im2).text((8, 6), f"{cid} 3/4", fill=(120, 230, 255))
-            g_angle.paste(im2, (c * W, r * H))
+                    # 2) Idle 3/4 Side View
+                    page.evaluate("""(cid) => {
+                        const ch = window.activeCharacters.find(x => x.id === cid);
+                        if (!ch) return;
+                        const px = ch.model.position.x;
+                        const hy = (ch.def?.realHeight || 1.74) * 0.87;
+                        window.camera.position.set(px + 0.48, hy + 0.04, 0.54);
+                        window.controls.target.set(px, hy - 0.02, 0.02);
+                        window.controls.update();
+                        window.renderer.render(window.scene, window.camera);
+                    }""", cid)
+                    page.screenshot(path=tmp_shot)
+                    im2 = Image.open(tmp_shot).crop((240, 40, 1000, 680)).resize((W, H))
+                    ImageDraw.Draw(im2).text((8, 6), f"{cid} 3/4", fill=(120, 230, 255))
+                    g_angle.paste(im2, (c * W, r * H))
 
-            # 3) Speaking Mouth Open Check (catches beard-mouth immediately!)
-            page.evaluate("""(cid) => {
-                const ch = window.activeCharacters.find(x => x.id === cid);
-                if (!ch) return;
-                window.applyMouthMovement(ch, 0.92);
-                const px = ch.model.position.x;
-                const hy = (ch.def?.realHeight || 1.74) * 0.855;
-                window.camera.position.set(px + 0.02, hy + 0.02, 0.54);
-                window.controls.target.set(px, hy - 0.01, 0.03);
-                window.controls.update();
-                window.renderer.render(window.scene, window.camera);
-                window.applyMouthMovement(ch, 0.0);
-            }""", cid)
-            page.screenshot(path=tmp_shot)
-            im3 = Image.open(tmp_shot).crop((260, 60, 980, 660)).resize((W, H))
-            ImageDraw.Draw(im3).text((8, 6), f"{cid} SPEAK", fill=(255, 130, 130))
-            g_speak.paste(im3, (c * W, r * H))
+                    # 3) Speaking Tight Mouth/Beard Close-Up
+                    page.evaluate("""(cid) => {
+                        const ch = window.activeCharacters.find(x => x.id === cid);
+                        if (!ch) return;
+                        window.applyMouthMovement(ch, 0.95);
+                        const px = ch.model.position.x;
+                        const hy = (ch.def?.realHeight || 1.74) * 0.845;
+                        window.camera.position.set(px + 0.015, hy, 0.36);
+                        window.controls.target.set(px, hy - 0.015, 0.03);
+                        window.controls.update();
+                        window.renderer.render(window.scene, window.camera);
+                        window.applyMouthMovement(ch, 0.0);
+                    }""", cid)
+                    page.screenshot(path=tmp_shot)
+                    im3 = Image.open(tmp_shot).crop((320, 110, 960, 610)).resize((W, H))
+                    ImageDraw.Draw(im3).text((8, 6), f"{cid} SPEAK", fill=(255, 130, 130))
+                    g_speak.paste(im3, (c * W, r * H))
 
-        g_front.save(p_front)
-        g_angle.save(p_angle)
-        g_speak.save(p_speak)
+                g_front.save(p_front)
+                g_angle.save(p_angle)
+                g_speak.save(p_speak)
 
-        # 4) 6-Frame Walk Filmstrip (Row 1: abdulhamid side/3-4, Row 2: mahmud2 side/3-4)
-        WW, WH = 260, 320
-        g_walk = Image.new('RGB', (6 * WW, 2 * WH), (14, 13, 18))
-        phases = [0.0, 1.05, 2.10, 3.14, 4.19, 5.24]
-        for row_i, cid in enumerate(['abdulhamid', 'mahmud2']):
-            for col_i, ph in enumerate(phases):
-                page.evaluate("""([cid, ph]) => {
-                    const ch = window.activeCharacters.find(x => x.id === cid);
-                    if (!ch) return;
-                    const u = ch.material?.userData?.uniforms;
-                    if (u) {
-                        u.uWalkWeight.value = 1.0;
-                        u.uWalkMode.value = 0.0;
-                        u.uWalkPhase.value = ph;
-                    }
-                    const px = ch.model.position.x;
-                    window.camera.position.set(px + 1.45, 1.05, 1.55);
-                    window.controls.target.set(px, 0.88, 0.0);
-                    window.controls.update();
-                    window.renderer.render(window.scene, window.camera);
-                    if (u) { u.uWalkWeight.value = 0.0; u.uWalkPhase.value = 0.0; }
-                }""", [cid, ph])
-                page.screenshot(path=tmp_shot)
-                imw = Image.open(tmp_shot).crop((240, 20, 1020, 700)).resize((WW, WH))
-                ImageDraw.Draw(imw).text((8, 6), f"{cid} f{col_i+1} ph={ph:.1f}", fill=(120, 255, 150))
-                g_walk.paste(imw, (col_i * WW, row_i * WH))
-        g_walk.save(p_walk)
+                # 4) 6-Frame Walk Filmstrip (Row 1: abdulhamid side/3-4, Row 2: mahmud2 side/3-4)
+                WW, WH = 260, 320
+                g_walk = Image.new('RGB', (6 * WW, 2 * WH), (14, 13, 18))
+                phases = [0.0, 1.05, 2.10, 3.14, 4.19, 5.24]
+                for row_i, cid in enumerate(['abdulhamid', 'mahmud2']):
+                    for col_i, ph in enumerate(phases):
+                        page.evaluate("""([cid, ph]) => {
+                            const ch = window.activeCharacters.find(x => x.id === cid);
+                            if (!ch) return;
+                            const u = ch.material?.userData?.uniforms;
+                            if (u) {
+                                u.uWalkWeight.value = 1.0;
+                                u.uWalkMode.value = 0.0;
+                                u.uWalkPhase.value = ph;
+                            }
+                            const px = ch.model.position.x;
+                            window.camera.position.set(px + 1.45, 1.05, 1.55);
+                            window.controls.target.set(px, 0.88, 0.0);
+                            window.controls.update();
+                            window.renderer.render(window.scene, window.camera);
+                            if (u) { u.uWalkWeight.value = 0.0; u.uWalkPhase.value = 0.0; }
+                        }""", [cid, ph])
+                        page.screenshot(path=tmp_shot)
+                        imw = Image.open(tmp_shot).crop((240, 20, 1020, 700)).resize((WW, WH))
+                        ImageDraw.Draw(imw).text((8, 6), f"{cid} f{col_i+1} ph={ph:.1f}", fill=(120, 255, 150))
+                        g_walk.paste(imw, (col_i * WW, row_i * WH))
+                g_walk.save(p_walk)
 
-        if os.path.exists(tmp_shot):
-            os.remove(tmp_shot)
-        browser.close()
+                if os.path.exists(tmp_shot):
+                    os.remove(tmp_shot)
+            finally:
+                browser.close()
+    except Exception as e:
+        return False, f"Playwright yükleme/render zaman aşımı (errors={errors[:2]}): {str(e)[:180]}", {}
 
     return True, "4 inspection sheets captured", {
         'front': p_front,
@@ -358,7 +362,8 @@ B) BAŞLIK / KAVUK HATASI (`qa_12_idle_front` & `angle`): Yavuz'un beyaz kavuğu
 C) YÜZ & OMUZ HATASI: Göz altında siyah çürük/gölge lekesi, burun kayması veya omuzların arkasında ceket dışına taşan siyah arka plan kutusu var mı?
 D) YÜRÜYÜŞ FİLM ŞERİDİ (`qa_walk_filmstrip`): Bacaklar/dizler/bilekler/kollar bükülürken poligon kırılması, ayak kayması, robot gibi donukluk veya omuz yırtılması var mı?
 
-KARAR KURALI:
+KARAR VE BİRİM KURALI:
+- KOORDİNAT BİRİMİ UYARISI: `imgTop` (15..160), `imgHatBrim` (110..240), `imgNoseY` (185..315), `mouthY` (215..345), `chinY` (245..410) **768x1376 piksel** cinsinden tam sayılardır! `yHatBrim3D` (0.66..0.84), `yNoseTip3D` (0.58..0.77) ve `shoulderDrop` (0.0..0.11) 3D metredir. ASLA `0.15` veya `0.88` gibi uydurma normalize piksel yazma!
 - SADECE tüm 12 karakterin yüzü, konuşma ağzı, kavuğu/fesi, omuzu ve yürüyüşü çok doğal ve temizse `overall_score >= {MIN_PASS_SCORE}` ve `"approved": true` ver.
 - En ufak aptalca bir hata bile görürsen acıma: `overall_score < {MIN_PASS_SCORE}` ve `"approved": false` ver, hatalı karakterlerin `id` isimlerini ve düzeltme yönünü net yaz.
 
@@ -438,10 +443,26 @@ def extract_section(src, target_name):
     # Cap length cleanly to cover full CHARACTERS_DB and makeLekesizMaterial
     if e_idx - s_idx > 550:
         e_idx = s_idx + 550
-    return '\n'.join(lines[s_idx:e_idx])
+    text_out = '\n'.join(lines[s_idx:e_idx])
+    if target_name == 'CHARACTERS_DB':
+        # Strip long Turkish speech arrays so prompt shrinks from 18KB -> 3KB (prevents LLM timeout)
+        text_out = re.sub(r'\n\s*(?:rageLines|lines)\s*:\s*\[.*?\]', '', text_out, flags=re.S)
+    return text_out
+
+DB_BOUNDS = {
+    'imgTop': (15, 160),
+    'imgHatBrim': (110, 240),
+    'imgNoseY': (185, 315),
+    'mouthY': (215, 345),
+    'chinY': (245, 410),
+    'yHatBrim3D': (0.66, 0.84),
+    'yNoseTip3D': (0.58, 0.77),
+    'shoulderDrop': (0.0, 0.11),
+    'xScaleFix': (0.55, 1.15),
+}
 
 def apply_db_updates(js_text, db_updates):
-    """Applies numeric CHARACTERS_DB field updates reliably without brittle string matching."""
+    """Applies numeric CHARACTERS_DB field updates reliably with strict physical range validation."""
     db_m = re.search(r'(const CHARACTERS_DB\s*=\s*\{)(.*?)(\n\};)', js_text, re.S)
     if not db_m:
         return js_text, False
@@ -455,7 +476,11 @@ def apply_db_updates(js_text, db_updates):
             continue
         block = cm.group(2)
         for k, v in fields.items():
-            if not isinstance(v, (int, float)):
+            if not isinstance(v, (int, float)) or k not in DB_BOUNDS:
+                continue
+            lo, hi = DB_BOUNDS[k]
+            if not (lo <= float(v) <= hi):
+                log(f"Halüsinasyon sınır dışı değer reddedildi: {cid}.{k}={v} (beklenen {lo}..{hi})", "UYARI")
                 continue
             if re.search(rf'\b{re.escape(k)}\s*:', block):
                 block = re.sub(rf'(\b{re.escape(k)}\s*:\s*)([^\n,]+)', rf'\g<1>{v}', block, count=1)
@@ -602,10 +627,19 @@ def main():
     srv = start_local_server(port)
     log(f"🚀 Bulut Eleştirmen + Geliştirici Motoru Başlatıldı (Max: {MAX_RUNTIME_MINUTES:.0f} dk, Hedef Puan: >= {MIN_PASS_SCORE})", "BAŞLADI")
 
-    # Initial baseline capture + Critic audit
-    ok, msg, sheets = capture_4_inspection_sheets(port)
+    # Initial baseline capture + Critic audit (retry on transient CDN hiccup)
+    ok, msg, sheets = False, "", {}
+    for _ in range(3):
+        ok, msg, sheets = capture_4_inspection_sheets(port)
+        if ok:
+            break
+        log(f"Başlangıç Playwright uyarısı ({msg}), 15sn sonra tekrar deneniyor...", "UYARI")
+        time.sleep(15)
     if not ok:
         log(f"Başlangıç Playwright denetimi başarısız: {msg}", "HATA")
+        add_changelog(st, "❌", f"Başlangıç Playwright hatası: {msg[:80]}")
+        save_state(st)
+        sync_to_remote_server()
         srv.shutdown()
         return 1
 
