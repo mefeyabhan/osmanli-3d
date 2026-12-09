@@ -218,7 +218,7 @@ const CHARACTERS_DB = {
         yNoseTip3D: 0.722,
         imgCenterX: 384,
         xScaleFix: 0.96,
-        mouthY: 282,
+        mouthY: 251,
         chinY: 365,
         faceXMin: 330,
         faceXMax: 438,
