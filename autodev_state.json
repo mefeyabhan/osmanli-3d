@@ -1,35 +1,161 @@
 {
-  "v": 3,
+  "v": 5,
   "status": "running",
   "mode": "cloud_critic_builder",
-  "best_score": 0,
-  "iteration": 0,
+  "best_score": 96,
+  "iteration": 16,
+  "queue_index": 8,
+  "passed_characters": [
+    "mahmud2"
+  ],
   "active_task_index": 0,
   "completed_tasks": [],
   "roadmap": [
     {
       "id": "critic_12_faces",
-      "title": "12 Şahsiyet Yüz, Sakal-Ağız & Kavuk/Fes Kalibrasyonu (92+)",
+      "title": "12 Şahsiyet Referans & A/B Çift Hakem Kalibrasyonu (90+)",
       "file": "main.js"
     },
     {
       "id": "critic_walk_cycle",
-      "title": "Yürüyüş & Koşu Film Şeridi Biyomekanik İyileştirmesi (92+)",
-      "file": "main.js"
-    },
-    {
-      "id": "critic_34_angle",
-      "title": "3/4 Yan Profil, Burun & Omuz Silüet Kusursuzlaştırma (92+)",
+      "title": "Yürüyüş Film Şeridi Biyomekanik İyileştirmesi (90+)",
       "file": "main.js"
     }
   ],
   "changelog": [
     {
-      "time": "20:35:03",
-      "icon": "🛡️",
-      "text": "v29 temizlendi: eriyen yüzler geri alındı, Yavuz kavuğu & Abdülmecid yakası düzeltildi, monoton kilit aktif"
+      "time": "21:31:35",
+      "icon": "🔍",
+      "text": "Sağlam A/B Çift-Hakem Kontrolcüsü (v4) başlatıldı: yüksek çözünürlüklü tek-tek karakter denetimi"
+    },
+    {
+      "time": "21:33:54",
+      "icon": "🔄",
+      "text": "[yavuz] Tur 1 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve ağzın kötüleşmesi var"
+    },
+    {
+      "time": "21:35:32",
+      "icon": "🔄",
+      "text": "[yavuz] Tur 2 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de ağzın erimesi ve yüzde kayma var, A daha iyi"
+    },
+    {
+      "time": "21:35:37",
+      "icon": "⏭️",
+      "text": "[yavuz] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "21:39:23",
+      "icon": "🔄",
+      "text": "[abdulmecid] Tur 3 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka detayı kaybı var"
+    },
+    {
+      "time": "21:41:38",
+      "icon": "🔄",
+      "text": "[abdulmecid] Tur 4 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka detayı kaybı var"
+    },
+    {
+      "time": "21:41:43",
+      "icon": "⏭️",
+      "text": "[abdulmecid] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "21:45:16",
+      "icon": "🔄",
+      "text": "[resat] Tur 5 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "21:47:39",
+      "icon": "🔄",
+      "text": "[resat] Tur 6 A/B reddedildi: qwen3-vl-30b_swap REGRESYON VETO: [swap] Yeni versiyonda yüz erimesi ve şapka-kavuk hatası var,"
+    },
+    {
+      "time": "21:47:45",
+      "icon": "⏭️",
+      "text": "[resat] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "21:50:05",
+      "icon": "🔄",
+      "text": "[suleyman] Tur 7 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve kavuk hatası var, A daha iyi"
+    },
+    {
+      "time": "21:51:24",
+      "icon": "🔄",
+      "text": "[suleyman] Tur 8 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve kavuk hatası var, A daha iyi"
+    },
+    {
+      "time": "21:51:36",
+      "icon": "⏭️",
+      "text": "[suleyman] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "21:52:32",
+      "icon": "✅",
+      "text": "[mahmud2] GEÇTİ (96/100) — sıradaki karaktere geçiliyor"
+    },
+    {
+      "time": "21:56:04",
+      "icon": "🔄",
+      "text": "[abdulhamid] Tur 9 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "21:58:28",
+      "icon": "🔄",
+      "text": "[abdulhamid] Tur 10 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "21:58:34",
+      "icon": "⏭️",
+      "text": "[abdulhamid] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "22:02:18",
+      "icon": "🔄",
+      "text": "[murad5] Tur 11 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:04:06",
+      "icon": "🔄",
+      "text": "[murad5] Tur 12 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:04:11",
+      "icon": "⏭️",
+      "text": "[murad5] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "22:07:32",
+      "icon": "🔄",
+      "text": "[gazi_osman] Tur 13 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:09:53",
+      "icon": "🔄",
+      "text": "[gazi_osman] Tur 14 A/B reddedildi: qwen3-vl-30b REGRESYON VETO: B'de yüz erimesi ve şapka hatası var"
+    },
+    {
+      "time": "22:09:58",
+      "icon": "⏭️",
+      "text": "[gazi_osman] 2 denemede A/B onayı alamadı, sıradakine geçiliyor"
+    },
+    {
+      "time": "22:13:42",
+      "icon": "🔄",
+      "text": "[enver] Tur 15 A/B reddedildi: qwen3-vl-30b_swap REGRESYON VETO: [swap] Yeni versiyon yüz erimesi ve şapka hatasıyla eskiye gö"
+    },
+    {
+      "time": "22:15:52",
+      "icon": "🏆",
+      "text": "[enver] Tur 16 Çift-Hakem ONAY (v31, 85/100): qwen3-vl-30b: B (85) B, A'ya göre yüz detaylarında daha net ve kus | gemma-4-31b: B ("
     }
   ],
-  "last_critic": {},
-  "last_update": 1796837703.5914688
+  "last_critic": {
+    "target": "enver",
+    "score": 88,
+    "needs_fix": true,
+    "main_defect": "Başlık / Kavuk / Ekstra Fes hatası",
+    "fix_area": "buildSelimiTurbanMesh",
+    "human_direction": "Kavuk altındaki kırmızı fes şeridini referansla uyumlu hale getir, fesin üst kısmında daralma eksikliği var, kavuk ile fes arasındaki geçişte aşırı genişlik var, fesin alt kısmını daha dar ve düzgün bir şekilde alna indir"
+  },
+  "last_update": 1796854552.4279299
 }
