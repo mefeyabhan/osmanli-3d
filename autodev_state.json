@@ -1,195 +1,65 @@
 {
+  "v": 2,
   "status": "running",
-  "active_task_index": 1,
-  "completed_tasks": [
-    "palace_marble_floor"
+  "mode": "cloud_critic_builder",
+  "best_score": 68,
+  "iteration": 1,
+  "active_task_index": 0,
+  "completed_tasks": [],
+  "roadmap": [
+    {
+      "id": "critic_12_faces",
+      "title": "12 Şahsiyet Yüz, Sakal-Ağız & Kavuk/Fes Kalibrasyonu (92+)",
+      "file": "main.js"
+    },
+    {
+      "id": "critic_walk_cycle",
+      "title": "Yürüyüş & Koşu Film Şeridi Biyomekanik İyileştirmesi (92+)",
+      "file": "main.js"
+    },
+    {
+      "id": "critic_34_angle",
+      "title": "3/4 Yan Profil, Burun & Omuz Silüet Kusursuzlaştırma (92+)",
+      "file": "main.js"
+    }
   ],
   "changelog": [
     {
-      "time": "14:11:58",
-      "icon": "🚀",
-      "text": "Görsel & Teknik Denetimli Motor başlatıldı"
-    },
-    {
-      "time": "14:11:58",
-      "icon": "⚙️",
-      "text": "Başlandı: Topkapı Sarayı Mermer Zemin Kaplaması & Cilalı Yansıma"
-    },
-    {
-      "time": "14:12:15",
+      "time": "10:14:28",
       "icon": "👁️",
-      "text": "Tarayıcı & görsel şapka kontrolü yapılıyor: Topkapı Sarayı Mermer Zemin Kaplaması & Cilalı Yansıma"
+      "text": "Başlangıç Eleştirmen Puanı: %68/100 | CHARACTERS_DB: resat için mouthY = 0.15, yavuz için imgHatBrim = 0.02, yHatBrim3"
     },
     {
-      "time": "14:12:59",
+      "time": "10:21:04",
       "icon": "✅",
-      "text": "Onaylandı & Bitti: Topkapı Sarayı Mermer Zemin Kaplaması & Cilalı Yansıma (Sorun yoksa kısa özet, varsa tespit edilen görsel hatay)"
-    },
-    {
-      "time": "14:13:11",
-      "icon": "⚙️",
-      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
-    },
-    {
-      "time": "14:13:57",
-      "icon": "🔄",
-      "text": "Bitmeden geçilmiyor, tekrar denenecek: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
-    },
-    {
-      "time": "14:14:15",
-      "icon": "⚙️",
-      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
-    },
-    {
-      "time": "14:15:00",
-      "icon": "⏳",
-      "text": "Evren yoğunluk molası (12sn)"
-    },
-    {
-      "time": "14:15:33",
-      "icon": "🔄",
-      "text": "Bitmeden geçilmiyor, tekrar denenecek: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
-    },
-    {
-      "time": "14:15:51",
-      "icon": "⚙️",
-      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
-    },
-    {
-      "time": "14:16:09",
-      "icon": "⏸️",
-      "text": "Kullanıcı tarafından duraklatıldı"
-    },
-    {
-      "time": "14:20:31",
-      "icon": "🚀",
-      "text": "Görsel & Teknik Denetimli Motor başlatıldı"
-    },
-    {
-      "time": "14:20:31",
-      "icon": "⚙️",
-      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
-    },
-    {
-      "time": "14:20:57",
-      "icon": "⏸️",
-      "text": "Kullanıcı tarafından duraklatıldı"
-    },
-    {
-      "time": "14:22:21",
-      "icon": "🚀",
-      "text": "Görsel & Teknik Denetimli Motor başlatıldı"
-    },
-    {
-      "time": "14:22:21",
-      "icon": "⚙️",
-      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
-    },
-    {
-      "time": "14:22:58",
-      "icon": "⏸️",
-      "text": "Kullanıcı tarafından duraklatıldı"
-    },
-    {
-      "time": "14:24:15",
-      "icon": "🚀",
-      "text": "Görsel & Teknik Denetimli Motor başlatıldı"
-    },
-    {
-      "time": "14:24:15",
-      "icon": "⚙️",
-      "text": "Başlandı: Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı"
-    },
-    {
-      "time": "14:25:44",
-      "icon": "⏳",
-      "text": "Evren yoğunluk molası (12sn)"
-    },
-    {
-      "time": "14:26:13",
-      "icon": "⏸️",
-      "text": "Kullanıcı tarafından duraklatıldı"
-    },
-    {
-      "time": "09:43:41",
-      "icon": "👁️",
-      "text": "Başlangıç Eleştirmen Puanı: %68/100 | CHARACTERS_DB: Resat, Yavuz, Mahmud2, Abdulhamid, Suleyman, Gazi_Osman karakterl"
-    },
-    {
-      "time": "09:48:42",
-      "icon": "✅",
-      "text": "Tur 1 (qwen3-vl-30b): %68/100 (v24) — Tüm karakterlerde (resat, yavuz, mahmud2, abdulhamid, abdulmecid) mout"
+      "text": "Tur 1 (qwen3-vl-30b): %68/100 (v25) — Hepsi için: mouthY = 0.88, imgNoseY = 0.72, imgHatBrim = 0.15, imgTop "
     }
   ],
-  "roadmap": [
-    {
-      "id": "palace_marble_floor",
-      "title": "Topkapı Sarayı Mermer Zemin Kaplaması & Cilalı Yansıma",
-      "description": "buildGrandPalaceRoom() içindeki koyu zemini (0x16131c) krem/beyaz damarlı Osmanlı saray mermerine dönüştür ve hafif parlak roughness/metalness ayarı ver.",
-      "file": "main.js",
-      "anchor": "function buildGrandPalaceRoom()"
-    },
-    {
-      "id": "palace_columns",
-      "title": "Altın Varaklı Saray Sütunları ve Arka Kemer Duvarı",
-      "description": "buildGrandPalaceRoom() içine padişahların arkasına (z = -2.4) mermer gövdeli, altın varak başlıklı 8 adet görkemli Osmanlı sütunu ve saray duvarı ekle.",
-      "file": "main.js",
-      "anchor": "function buildGrandPalaceRoom()"
-    },
-    {
-      "id": "palace_torches",
-      "title": "Titrek Saray Meşaleleri ve Sıcak Turuncu Işık",
-      "description": "buildGrandPalaceRoom() içine sütunların yanına sıcak turuncu ışık saçan saray meşaleleri (PointLight + alev küresi) ekle.",
-      "file": "main.js",
-      "anchor": "function buildGrandPalaceRoom()"
-    },
-    {
-      "id": "living_animations",
-      "title": "Yaşayan Karakterler: Canlı Nefes & Nöbet Salınımı",
-      "description": "animate() döngüsünde activeCharacters içindeki konuşmayan karakterlere hafif göğüs kabartma nefes alma (uTorsoPuff) animasyonu ekle.",
-      "file": "main.js",
-      "anchor": "function animate()"
-    },
-    {
-      "id": "crystal_chandelier",
-      "title": "Dev Kristal Saray Avizesi ve Altın Ambiyans",
-      "description": "buildGrandPalaceRoom() içine tavana (y = 3.8, z = 0) altın halkalı ve kristal küreli görkemli bir saray avizesi ekle.",
-      "file": "main.js",
-      "anchor": "function buildGrandPalaceRoom()"
-    }
-  ],
-  "last_update": 1796809722.298929,
-  "mode": "cloud_critic_builder",
-  "best_score": 68,
   "last_critic": {
     "overall_score": 68,
     "approved": false,
     "worst_characters": [
       {
         "id": "resat",
-        "defect": "Konuşma anında ağız beyaz sakalın üzerinde açılıyor, mouthY değeri 0.92 için dudak pozisyonu yanlış"
+        "defect": "Konuşma anında ağız beyaz sakalın üzerinde açılıyor, mouthY değeri yukarı çekilmeli"
       },
       {
         "id": "yavuz",
-        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var, yHatBrim3D ayarları hatalı"
+        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var"
       },
       {
         "id": "mahmud2",
-        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var, yHatBrim3D ayarları hatalı"
+        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var"
       },
       {
         "id": "abdulhamid",
-        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var, yHatBrim3D ayarları hatalı"
-      },
-      {
-        "id": "abdulmecid",
-        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var, yHatBrim3D ayarları hatalı"
+        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var"
       }
     ],
     "walk_score": 62,
-    "walk_defect": "Yürüyüş sırasında Abdülhamid ve II. Mahmud karakterlerinde bacak ve omuz hareketleri robotik, poligon kırılması ve ayak kayması var",
+    "walk_defect": "Yürüyüş sırasında bacak ve omuz hareketleri robotik, ayak kayması ve poligon kırılması var",
     "next_fix_target": "CHARACTERS_DB",
-    "builder_instruction": "Tüm karakterlerde (resat, yavuz, mahmud2, abdulhamid, abdulmecid) mouthY parametresini 0.92 için dudak pozisyonuna göre düzeltin. Yavuz, mahmud2, abdulhamid, abdulmecid karakterlerinde yHatBrim3D değerini 0.02 azaltarak kavuğun alt kenarındaki boşluğu kapatın. Yürüyüş animasyonunda Abdülhamid ve II. Mahmud karakterlerinde omuz ve bacak eklemi için vertex shader'da düzgün geçiş sağlayın, ayak kayması için ayak bileği animasyonunu düzeltin."
+    "builder_instruction": "Hepsi için: mouthY = 0.88, imgNoseY = 0.72, imgHatBrim = 0.15, imgTop = 0.92, yHatBrim3D = 0.08, yNoseTip3D = 0.05, shoulderDrop = 0.03. Yavuz, Mahmud2 ve Abdulhamid için: yHatBrim3D = 0.12, yNoseTip3D = 0.07. Yavuz için: turbanProfile = 0.04. Resat için: mouthY = 0.90. Tüm karakterler için: yHatBrim3D = 0.10, yNoseTip3D = 0.06, shoulderDrop = 0.04."
   },
-  "iteration": 1
+  "last_update": 1796811664.9546845
 }
