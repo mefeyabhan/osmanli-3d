@@ -90,11 +90,12 @@ def load_state():
         try:
             with open(STATE_FILE, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-                if data.get('mode') == 'cloud_critic_builder':
+                if data.get('mode') == 'cloud_critic_builder' and data.get('v') == 2:
                     return data
         except Exception:
             pass
     return {
+        "v": 2,
         "status": "running",
         "mode": "cloud_critic_builder",
         "best_score": 0,
@@ -243,14 +244,15 @@ def capture_4_inspection_sheets(port=8090):
 
         for idx, cid in enumerate(CHARS_12):
             r, c = idx // 4, idx % 4
-            # 1) Idle Front Close-Up
+            # 1) Idle Front Close-Up (scaled by realHeight so short & tall heads center cleanly)
             page.evaluate("""(cid) => {
                 const ch = window.activeCharacters.find(x => x.id === cid);
                 if (!ch) return;
                 window.applyMouthMovement(ch, 0.0);
                 const px = ch.model.position.x;
-                window.camera.position.set(px + 0.03, 1.56, 0.72);
-                window.controls.target.set(px, 1.49, 0.0);
+                const hy = (ch.def?.realHeight || 1.74) * 0.87;
+                window.camera.position.set(px + 0.03, hy + 0.04, 0.72);
+                window.controls.target.set(px, hy - 0.02, 0.0);
                 window.controls.update();
                 window.renderer.render(window.scene, window.camera);
             }""", cid)
@@ -264,8 +266,9 @@ def capture_4_inspection_sheets(port=8090):
                 const ch = window.activeCharacters.find(x => x.id === cid);
                 if (!ch) return;
                 const px = ch.model.position.x;
-                window.camera.position.set(px + 0.48, 1.56, 0.54);
-                window.controls.target.set(px, 1.48, 0.02);
+                const hy = (ch.def?.realHeight || 1.74) * 0.87;
+                window.camera.position.set(px + 0.48, hy + 0.04, 0.54);
+                window.controls.target.set(px, hy - 0.02, 0.02);
                 window.controls.update();
                 window.renderer.render(window.scene, window.camera);
             }""", cid)
@@ -280,8 +283,9 @@ def capture_4_inspection_sheets(port=8090):
                 if (!ch) return;
                 window.applyMouthMovement(ch, 0.92);
                 const px = ch.model.position.x;
-                window.camera.position.set(px + 0.02, 1.51, 0.56);
-                window.controls.target.set(px, 1.48, 0.03);
+                const hy = (ch.def?.realHeight || 1.74) * 0.855;
+                window.camera.position.set(px + 0.02, hy + 0.02, 0.54);
+                window.controls.target.set(px, hy - 0.01, 0.03);
                 window.controls.update();
                 window.renderer.render(window.scene, window.camera);
                 window.applyMouthMovement(ch, 0.0);
@@ -436,6 +440,33 @@ def extract_section(src, target_name):
         e_idx = s_idx + 550
     return '\n'.join(lines[s_idx:e_idx])
 
+def apply_db_updates(js_text, db_updates):
+    """Applies numeric CHARACTERS_DB field updates reliably without brittle string matching."""
+    db_m = re.search(r'(const CHARACTERS_DB\s*=\s*\{)(.*?)(\n\};)', js_text, re.S)
+    if not db_m:
+        return js_text, False
+    db_body = db_m.group(2)
+    changed = False
+    for cid, fields in db_updates.items():
+        if not isinstance(fields, dict):
+            continue
+        cm = re.search(rf'(\n\s*{re.escape(cid)}\s*:\s*\{{)(.*?)(\n\s*\}})', db_body, re.S)
+        if not cm:
+            continue
+        block = cm.group(2)
+        for k, v in fields.items():
+            if not isinstance(v, (int, float)):
+                continue
+            if re.search(rf'\b{re.escape(k)}\s*:', block):
+                block = re.sub(rf'(\b{re.escape(k)}\s*:\s*)([^\n,]+)', rf'\g<1>{v}', block, count=1)
+            else:
+                block = re.sub(r'(\bimgCenterX\s*:\s*[^\n,]+\s*,)', rf'\g<1>\n        {k}: {v},', block, count=1)
+            changed = True
+        db_body = db_body[:cm.start(2)] + block + db_body[cm.end(2):]
+    if not changed:
+        return js_text, False
+    return js_text[:db_m.start(2)] + db_body + js_text[db_m.end(2):], True
+
 def run_builder(critic_qa, previous_failures):
     with open('main.js', 'r', encoding='utf-8') as f:
         full_js = f.read()
@@ -445,7 +476,22 @@ def run_builder(critic_qa, previous_failures):
         target_section = 'CHARACTERS_DB'
     snippet = extract_section(full_js, target_section)
 
-    sys_prompt = """Sen Three.js / WebGL / karakter shader & anatomi uzmanısın.
+    if target_section == 'CHARACTERS_DB':
+        sys_prompt = """Sen Three.js / WebGL karakter kalibrasyon uzmanısın.
+Sanat Yönetmeni raporuna göre CHARACTERS_DB içindeki hatalı karakterlerin sayısal parametrelerini güncelle.
+Not: Resim boyutu 768x1376 pikseldir (`mouthY` üstten pikseldir; dudaklar genelde `imgNoseY + 18..28` arasındadır, sakal `> 280` olabilir; `imgHatBrim` kaşların hemen üstüdür).
+YALNIZCA şu JSON formatında yanıt ver:
+```json
+{
+  "db_updates": {
+    "resat": {"mouthY": 266, "imgNoseY": 247},
+    "yavuz": {"imgHatBrim": 161}
+  }
+}
+```
+JSON dışında tek kelime yazma."""
+    else:
+        sys_prompt = """Sen Three.js / WebGL / karakter shader & anatomi uzmanısın.
 Sanat Yönetmeni (Critic) tarafından bildirilen görsel hataları düzeltecek TEK BİR cerrahi JSON yaması üret.
 YALNIZCA şu JSON formatında yanıt ver:
 ```json
@@ -458,8 +504,7 @@ KESİN KURALLAR:
 1. `target` verilen MEVCUT KOD içinden harfi harfine birebir kopyalanmalı.
 2. ASLA `new THREE.PointLight`, `castShadow = true` veya `receiveShadow = true` ekleme (60 FPS kuralı!).
 3. `document.hidden` ve `useDirectLinearUV = false` kilitlerine dokunma.
-4. `CHARACTERS_DB` içinde ağız sakalda açılıyorsa `mouthY` değerini burun ucu (`imgNoseY`) ile bıyık altına (ör. `imgNoseY + 12..18`) yaklaştır; kavuk/şapka alt sınırı kayıksa `imgHatBrim` / `yHatBrim3D` / `turbanProfile` değerlerini düzelt; gölge/omuz taşması varsa `shoulderDrop` veya yüz/omuz morfunu iyileştir.
-5. JSON dışında tek kelime yazma."""
+4. JSON dışında tek kelime yazma."""
 
     fail_note = "\n".join(previous_failures[-3:]) if previous_failures else "Yok"
     user_prompt = f"""ELEŞTİRMEN RAPORU (Puan: {critic_qa.get('overall_score')}/100, Hedef: {target_section}):
@@ -486,7 +531,7 @@ MEVCUT KOD (`{target_section}`):
                 time.sleep(min(30, wait_s + 2))
             continue
         patch = extract_json(reply)
-        if patch and patch.get('target') and patch.get('replacement'):
+        if patch and (patch.get('db_updates') or (patch.get('target') and patch.get('replacement'))):
             return model_name, patch
         log(f"Builder ({model_name}) geçerli JSON yama döndürmedi.", "UYARI")
     return None, None
@@ -597,28 +642,48 @@ def main():
 
         model_used, patch = run_builder(critic_qa, previous_failures)
         if not patch:
-            time.sleep(20)
+            add_changelog(st, "⏳", f"Tur {it}: Builder geçerli yama üretemedi, yeniden deneniyor")
+            save_state(st)
+            sync_to_remote_server()
+            time.sleep(15)
             continue
 
         with open('main.js', 'r', encoding='utf-8') as f:
             norm_js = f.read().replace('\r\n', '\n')
-        t_str = patch['target'].replace('\r\n', '\n').strip()
-        r_str = re.sub(r';\s*,\s*(?=\n|$)', ';', patch['replacement'].replace('\r\n', '\n').strip())
 
-        if t_str not in norm_js:
-            previous_failures.append(f"Tur {it}: target metni main.js içinde birebir eşleşmedi.")
-            log(f"Tur {it}: target metni eşleşmedi, tekrar denenecek.", "UYARI")
-            time.sleep(8)
-            continue
+        if patch.get('db_updates'):
+            new_js, applied = apply_db_updates(norm_js, patch['db_updates'])
+            if not applied:
+                previous_failures.append(f"Tur {it}: db_updates main.js'te uygulanamadı.")
+                add_changelog(st, "⚠️", f"Tur {it}: db_updates uygulanamadı")
+                save_state(st)
+                sync_to_remote_server()
+                time.sleep(8)
+                continue
+        else:
+            t_str = patch['target'].replace('\r\n', '\n').strip()
+            r_str = re.sub(r';\s*,\s*(?=\n|$)', ';', patch['replacement'].replace('\r\n', '\n').strip())
+            if t_str not in norm_js:
+                previous_failures.append(f"Tur {it}: target metni main.js içinde birebir eşleşmedi.")
+                log(f"Tur {it}: target metni eşleşmedi, tekrar denenecek.", "UYARI")
+                add_changelog(st, "⚠️", f"Tur {it} ({model_used}): target metni eşleşmedi, tekrar deneniyor")
+                save_state(st)
+                sync_to_remote_server()
+                time.sleep(8)
+                continue
+            new_js = norm_js.replace(t_str, r_str, 1)
 
         with open('main.js', 'w', encoding='utf-8', newline='\n') as f:
-            f.write(norm_js.replace(t_str, r_str, 1))
+            f.write(new_js)
 
         valid, v_msg = validate_main_js()
         if not valid:
             shutil.copy2(os.path.join(QA_DIR, 'main.js.bak'), 'main.js')
             previous_failures.append(f"Tur {it} syntax/guard reddi: {v_msg}")
             log(f"Tur {it} statik doğrulamadan geçemedi: {v_msg}", "RED")
+            add_changelog(st, "❌", f"Tur {it} doğrulama reddi: {v_msg[:75]}")
+            save_state(st)
+            sync_to_remote_server()
             time.sleep(8)
             continue
 
@@ -627,6 +692,9 @@ def main():
             shutil.copy2(os.path.join(QA_DIR, 'main.js.bak'), 'main.js')
             previous_failures.append(f"Tur {it} tarayıcı hatası: {msg2}")
             log(f"Tur {it} Playwright hatası: {msg2}", "RED")
+            add_changelog(st, "❌", f"Tur {it} tarayıcı hatası: {msg2[:75]}")
+            save_state(st)
+            sync_to_remote_server()
             time.sleep(8)
             continue
 
@@ -634,13 +702,20 @@ def main():
         if cerr2 or not new_qa:
             shutil.copy2(os.path.join(QA_DIR, 'main.js.bak'), 'main.js')
             log(f"Tur {it} Critic yanıt veremedi: {cerr2}", "UYARI")
+            add_changelog(st, "⏳", f"Tur {it} Critic yoğunluk molası")
+            save_state(st)
+            sync_to_remote_server()
             time.sleep(max(15, wait2))
             continue
 
         new_score = int(new_qa.get('overall_score', 0))
+        old_worst_ids = {w.get('id') for w in critic_qa.get('worst_characters', []) if isinstance(w, dict)}
+        new_worst_ids = {w.get('id') for w in new_qa.get('worst_characters', []) if isinstance(w, dict)}
+        improved_walk = int(new_qa.get('walk_score', 0)) > int(critic_qa.get('walk_score', 0))
+        resolved_any = len(old_worst_ids - new_worst_ids) > 0
         log(f"Tur {it} ({model_used}) Sonucu: Eski %{best_score} -> Yeni %{new_score}/100 | Not: {new_qa.get('builder_instruction','')[:80]}", "SONUÇ")
 
-        if new_score > best_score or (new_score >= best_score and len(new_qa.get('worst_characters', [])) < len(critic_qa.get('worst_characters', []))):
+        if new_score > best_score or (new_score >= best_score and (len(new_qa.get('worst_characters', [])) < len(critic_qa.get('worst_characters', [])) or resolved_any or improved_walk)):
             best_score = new_score
             critic_qa = new_qa
             ver = bump_index_version()
@@ -652,13 +727,13 @@ def main():
             sync_to_remote_server()
             git_commit_and_push(f"auto(critic-loop): iter {it} score {best_score}/100 (v{ver})")
         else:
-            # Puan artmadıysa geri al, yeni eleştiriyi bir sonraki builder'a ilet
             shutil.copy2(os.path.join(QA_DIR, 'main.js.bak'), 'main.js')
             shutil.copy2(os.path.join(QA_DIR, 'index.html.bak'), 'index.html')
             previous_failures.append(f"Tur {it} puan yükselmedi (%{new_score} <= %{best_score}): {new_qa.get('worst_characters')}")
             critic_qa['worst_characters'] = new_qa.get('worst_characters', critic_qa.get('worst_characters', []))
             add_changelog(st, "🔄", f"Tur {it} geri alındı (%{new_score} <= %{best_score}): {new_qa.get('builder_instruction','')[:70]}")
             save_state(st)
+            sync_to_remote_server()
 
         time.sleep(10)
 
