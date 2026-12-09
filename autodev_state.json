@@ -3,7 +3,7 @@
   "status": "running",
   "mode": "cloud_critic_builder",
   "best_score": 68,
-  "iteration": 2,
+  "iteration": 3,
   "active_task_index": 0,
   "completed_tasks": [],
   "roadmap": [
@@ -48,6 +48,11 @@
       "time": "11:36:52",
       "icon": "✅",
       "text": "Tur 2 (qwen3-vl-30b): %68/100 (v26) — imgHatBrim: yavuz için 110'dan 125'e, abdulmecid için 110'dan 120'e; m"
+    },
+    {
+      "time": "11:42:20",
+      "icon": "✅",
+      "text": "Tur 3 (qwen3.8-flash-next): %68/100 (v27) — imgHatBrim değerlerini tüm karakterler için 220'e ayarla, fezScale değ"
     }
   ],
   "last_critic": {
@@ -56,29 +61,29 @@
     "worst_characters": [
       {
         "id": "yavuz",
-        "defect": "Kavuğun alt kenarında alına yakın ince kırmızı boşluk/çizgi var, imgHatBrim 110'dan 125'e çıkarılmalı"
+        "defect": "Kavuğun alt kenarında alına yakın ince kırmızı boşluk/çizgi var, imgHatBrim 230'dan 220'ye düşürülmeli"
       },
       {
         "id": "abdulmecid",
-        "defect": "Fes üstündeki sorguç tüyü tepeden kırpılmış ve omuzda siyah arka plan üçgeni var, fezScale 1.05'e, shoulderDrop 0.08'e ayarlanmalı"
+        "defect": "Fes üstündeki sorguç tüyü tepeden geniş kalmış ve omuz arkasında siyah arka plan üçgeni var, fezScale 0.95'ten 0.85'e düşürülmeli"
       },
       {
         "id": "resat",
         "defect": "Konuşma anında ağız beyaz sakalın altında açılıyor, mouthY 215'ten 230'a çıkarılmalı"
       },
       {
-        "id": "mahmud2",
-        "defect": "Omuz arkasında siyah arka plan üçgeni var, shoulderDrop 0.08'e ayarlanmalı"
+        "id": "abdulhamid",
+        "defect": "Konuşma anında ağız burun altı ve bıyığın altında açılıyor, mouthY 215'ten 240'a çıkarılmalı"
       },
       {
         "id": "mustafa_kemal",
-        "defect": "Omuz arkasında siyah arka plan üçgeni var, shoulderDrop 0.08'e ayarlanmalı"
+        "defect": "Omuz arkasında siyah arka plan üçgeni var, shoulderDrop 0.05'ten 0.02'ye düşürülmeli"
       }
     ],
-    "walk_score": 62,
-    "walk_defect": "Yürüyüş sırasında bacak ve omuz eklemi robot gibi donuk, ayak kayması var, vertex shader düzeltmeli",
+    "walk_score": 65,
+    "walk_defect": "Yürüyüş sırasında Abdülhamid ve II. Mahmud karakterlerinde diz ve bileklerde poligon kırılması, ayak kayması ve omuz yırtılması var",
     "next_fix_target": "CHARACTERS_DB",
-    "builder_instruction": "imgHatBrim: yavuz için 110'dan 125'e, abdulmecid için 110'dan 120'e; mouthY: resat için 215'ten 230'a; shoulderDrop: abdulmecid, mahmud2, mustafa_kemal için 0.08'e; fezScale: abdulmecid için 1.05'e ayarla"
+    "builder_instruction": "imgHatBrim değerlerini tüm karakterler için 220'e ayarla, fezScale değerlerini Abdulmecid için 0.85'e, yavuz için 0.90'e ayarla, mouthY değerlerini resat ve abdulhamid için 240'e, diğer karakterler için 230'a ayarla, shoulderDrop değerlerini mustafa_kemal için 0.02'ye ayarla"
   },
-  "last_update": 1796816212.763095
+  "last_update": 1796816540.421514
 }
