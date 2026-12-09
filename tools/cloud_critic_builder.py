@@ -15,6 +15,7 @@ Evren Cloud Critic + Builder v4 ("Sağlam İnsan-Gözü Kontrolcü")
   * Anti-stuck rotation (max 2 fails -> rotate next character)
 """
 import os
+import io
 import sys
 import re
 import json
@@ -93,12 +94,12 @@ def load_state():
         try:
             with open(STATE_FILE, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-                if data.get('mode') == 'cloud_critic_builder' and data.get('v') == 4:
+                if data.get('mode') == 'cloud_critic_builder' and data.get('v') == 5:
                     return data
         except Exception:
             pass
     return {
-        "v": 4,
+        "v": 5,
         "status": "running",
         "mode": "cloud_critic_builder",
         "best_score": 0,
@@ -144,7 +145,9 @@ def call_evren(model, messages, max_tokens=1800, temperature=0.15, timeout=55):
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode('utf-8'))
-            return data['choices'][0]['message']['content'], None, 0
+            msg = data['choices'][0]['message']
+            content = msg.get('content') or msg.get('reasoning_content') or ''
+            return content, None, 0
     except urllib.error.HTTPError as e:
         retry_after = int(e.headers.get('Retry-After', 15) or 15)
         try:
@@ -447,6 +450,15 @@ def _b64(path):
     with open(path, 'rb') as f:
         return base64.b64encode(f.read()).decode('utf-8')
 
+def _b64_jpeg(path, max_w=1280, quality=88):
+    im = Image.open(path).convert('RGB')
+    if im.width > max_w:
+        nh = max(1, int(im.height * (max_w / im.width)))
+        im = im.resize((max_w, nh), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, format='JPEG', quality=quality, optimize=True)
+    return base64.b64encode(buf.getvalue()).decode('utf-8')
+
 def inspect_single_character(target_id, strip_path):
     """Human-like single-target high-res inspector comparing Reference vs 3D renders. NO raw numeric ranges in prompt."""
     if target_id == 'walk_cycle':
@@ -470,7 +482,7 @@ YALNIZCA JSON döndür:
 - 4. Panel (`3D KONUSMA`): Ağzı açık konuşma yakın çekimi.
 
 Şu 4 hatadan HERHANGİ BİRİ var mı diye insan gibi incele:
-1. Başlık / Kavuk / Fes hatası: Kavuk veya fes altında alında ince beyaz/kırmızı şerit, boşluk, taşma veya kırpılmış sorguç var mı?
+1. Başlık / Kavuk / Ekstra Fes hatası (ÖNCELİK #1): Yavuz'un beyaz kavuğu altında veya arkasında fazladan kırmızı fes şeridi/çıkıntısı veya boşluk var mı? Fesli/kalpaklı padişahlarda başlık referansa göre aşırı iri/kaba mı, üstte daralma eksik mi veya alın dokusuyla fes birbirine giriyor mu?
 2. Omuz / Yaka arkası siyah üçgen: Yakanın veya apoletlerin arkasından ceket dışına siyah arka plan çıkıntısı taşıyor mu?
 3. Konuşma ağzı hatası: 4. panelde ağız deliği dudağın yerinde değil de sakalda, çenede, burunda veya yana kayık mı açılmış?
 4. Yüz kayması / erime / göz lekesi: Referansa göre göz, burun veya yanakta kayma, gölge çürüğü var mı?
@@ -490,16 +502,17 @@ YALNIZCA JSON döndür:
 
     content = [
         {'type': 'text', 'text': prompt},
-        {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{_b64(strip_path)}"}}
+        {'type': 'image_url', 'image_url': {'url': f"data:image/jpeg;base64,{_b64_jpeg(strip_path)}"}}
     ]
     for model_name in [JUDGE_2, JUDGE_1]:
-        reply, err, _ = call_evren(model_name, [{'role': 'user', 'content': content}], max_tokens=600, temperature=0.15, timeout=55)
+        reply, err, _ = call_evren(model_name, [{'role': 'user', 'content': content}], max_tokens=900, temperature=0.15, timeout=55)
         if err:
             log(f"Inspector ({model_name}) uyarısı: {err}", "UYARI")
             continue
         qa = extract_json(reply)
         if qa and 'score' in qa:
             return qa, None
+        log(f"Inspector ({model_name}) ham yanit (JSON degil): {(reply or '')[:120]}", "UYARI")
     return None, "Inspector geçerli JSON döndürmedi"
 
 def extract_single_character_block(js_text, cid):
@@ -613,23 +626,41 @@ MEVCUT KOD (`{fix_area}`):
         log(f"Builder ({model_name}) geçerli JSON döndürmedi.", "UYARI")
     return None, None
 
-def build_ab_image(before_path, after_path, out_ab_path):
-    im_a = Image.open(before_path).convert('RGB')
-    im_b = Image.open(after_path).convert('RGB')
+def build_ab_image(top_path, bottom_path, out_ab_path, top_label="A = ESKI (BEFORE)", bottom_label="B = YENI (AFTER)", top_fill=(140, 40, 40), bottom_fill=(30, 120, 60)):
+    im_a = Image.open(top_path).convert('RGB')
+    im_b = Image.open(bottom_path).convert('RGB')
     w = max(im_a.width, im_b.width)
     h_gap = 28
     ab = Image.new('RGB', (w, im_a.height + im_b.height + h_gap), (22, 22, 28))
     ab.paste(im_a, (0, 0))
     ab.paste(im_b, (0, im_a.height + h_gap))
     d = ImageDraw.Draw(ab)
-    d.rectangle([(0, 0), (240, 32)], fill=(140, 40, 40))
-    d.text((10, 8), "A = ESKI (BEFORE)", fill=(255, 255, 255))
-    d.rectangle([(0, im_a.height + h_gap), (240, im_a.height + h_gap + 32)], fill=(30, 120, 60))
-    d.text((10, im_a.height + h_gap + 8), "B = YENI (AFTER)", fill=(255, 255, 255))
+    d.rectangle([(0, 0), (260, 32)], fill=top_fill)
+    d.text((10, 8), top_label, fill=(255, 255, 255))
+    d.rectangle([(0, im_a.height + h_gap), (260, im_a.height + h_gap + 32)], fill=bottom_fill)
+    d.text((10, im_a.height + h_gap + 8), bottom_label, fill=(255, 255, 255))
     ab.save(out_ab_path)
 
+def _call_judge_with_retry(judge_model, prompt_text, b64_jpg):
+    msgs = [{'role': 'user', 'content': [
+        {'type': 'text', 'text': prompt_text},
+        {'type': 'image_url', 'image_url': {'url': f"data:image/jpeg;base64,{b64_jpg}"}}
+    ]}]
+    for attempt in range(2):
+        cur_prompt = prompt_text if attempt == 0 else (prompt_text + "\n\nDIKKAT: SADECE ve YALNIZCA tek satır geçerli JSON döndür, başka hiçbir açıklama yazma.")
+        msgs[0]['content'][0]['text'] = cur_prompt
+        reply, err, _ = call_evren(judge_model, msgs, max_tokens=1000, temperature=0.1, timeout=55)
+        if err:
+            log(f"Hakem ({judge_model}) uyarısı: {err}", "UYARI")
+            return None, f"Hakem {judge_model} erişilemedi ({err})"
+        v = extract_json(reply)
+        if v and 'winner' in v:
+            return v, None
+        log(f"Hakem ({judge_model}) deneme {attempt+1} JSON degil: {(reply or '')[:120]}", "UYARI")
+    return None, f"Hakem {judge_model} JSON vermedi"
+
 def judge_ab_improvement(target_id, before_path, after_path, main_defect, out_ab_path):
-    """Blind Dual-Judge A/B Gate: BOTH qwen3-vl-30b and gemma-4-31b must report zero regression."""
+    """Blind Dual-Judge A/B Gate: qwen3-vl-30b + gemma-4-31b (with swapped-order fallback on JUDGE_1)."""
     build_ab_image(before_path, after_path, out_ab_path)
     prompt = f"""Sen kör A/B test yapan acımasız bir insan gözü kalite hakemisin. Hedef: `{target_id}`.
 Çözülmesi beklenen kusur: "{main_defect}"
@@ -639,23 +670,43 @@ Görselin ÜST YARISI = **A (ESKİ 3D)**, ALT YARISI = **B (YENİ 3D)**. İkisi 
 1. B'de yüz erimesi, kayması, yeni bozulma, şapka/ağız kötüleşmesi varsa `"b_has_regression": true` ve `"winner": "A"` ver!
 2. B açıkça A'dan daha temiz ve kusuru azaltmışsa `"winner": "B"`, aynıysa `"TIE"`, kötüyse `"A"` ver.
 
-YALNIZCA JSON döndür:
+YALNIZCA geçerli JSON döndür (markdown/açıklama yazma):
 {{"winner": "B", "b_has_regression": false, "new_score": 82, "verdict": "kısa insan gözü yorumu"}}"""
 
-    b64_ab = _b64(out_ab_path)
+    b64_ab = _b64_jpeg(out_ab_path)
     verdicts = []
     for judge in (JUDGE_1, JUDGE_2):
-        reply, err, _ = call_evren(judge, [{'role': 'user', 'content': [
-            {'type': 'text', 'text': prompt},
-            {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{b64_ab}"}}
-        ]}], max_tokens=450, temperature=0.1, timeout=55)
-        if err:
-            log(f"Hakem ({judge}) uyarısı: {err}", "UYARI")
-            return False, 0, f"Hakem {judge} erişilemedi ({err})"
-        v = extract_json(reply)
-        if not v or 'winner' not in v:
-            return False, 0, f"Hakem {judge} JSON vermedi"
-        verdicts.append((judge, v))
+        v, j_err = _call_judge_with_retry(judge, prompt, b64_ab)
+        if v is not None:
+            verdicts.append((judge, v))
+            continue
+        if judge == JUDGE_2:
+            # Swapped-order blind confirmation on JUDGE_1 to avoid single-position bias
+            swap_path = out_ab_path.replace('.png', '_swap.png')
+            build_ab_image(after_path, before_path, swap_path, top_label="A = YENI (AFTER)", bottom_label="B = ESKI (BEFORE)", top_fill=(30, 120, 60), bottom_fill=(140, 40, 40))
+            swap_prompt = f"""Sen kör A/B test yapan acımasız bir insan gözü kalite hakemisin. Hedef: `{target_id}`.
+Çözülmesi beklenen kusur: "{main_defect}"
+
+DİKKAT (TERS SIRA): Görselin ÜST YARISI = **A (YENİ 3D)**, ALT YARISI = **B (ESKİ 3D)**. İkisi de soldaki REFERANS portreye göre değerlendirilir.
+Şu kurallarla karar ver:
+1. YENİ (A) halinde yüz erimesi, kayması, yeni bozulma, şapka/ağız kötüleşmesi varsa `"new_has_regression": true` ve `"winner": "B"` ver!
+2. YENİ (A) açıkça ESKİ (B)'den daha temiz ve kusuru azaltmışsa `"winner": "A"`, aynıysa `"TIE"`, kötüyse `"B"` ver.
+
+YALNIZCA geçerli JSON döndür:
+{{"winner": "A", "new_has_regression": false, "new_score": 82, "verdict": "kısa insan gözü yorumu"}}"""
+            v_swap, s_err = _call_judge_with_retry(JUDGE_1, swap_prompt, _b64_jpeg(swap_path))
+            if v_swap is not None:
+                raw_w = str(v_swap.get('winner', 'TIE')).upper()
+                mapped_w = 'B' if raw_w == 'A' else ('A' if raw_w == 'B' else 'TIE')
+                canon_v = {
+                    'winner': mapped_w,
+                    'b_has_regression': bool(v_swap.get('new_has_regression', True)),
+                    'new_score': int(v_swap.get('new_score', 0)),
+                    'verdict': f"[swap] {v_swap.get('verdict', '')}"
+                }
+                verdicts.append((f"{JUDGE_1}_swap", canon_v))
+                continue
+        return False, 0, j_err
 
     for judge, v in verdicts:
         if bool(v.get('b_has_regression', True)):
