@@ -89,7 +89,9 @@ def load_state():
     if os.path.exists(STATE_FILE):
         try:
             with open(STATE_FILE, 'r', encoding='utf-8') as f:
-                return json.load(f)
+                data = json.load(f)
+                if data.get('mode') == 'cloud_critic_builder':
+                    return data
         except Exception:
             pass
     return {
@@ -97,6 +99,13 @@ def load_state():
         "mode": "cloud_critic_builder",
         "best_score": 0,
         "iteration": 0,
+        "active_task_index": 0,
+        "completed_tasks": [],
+        "roadmap": [
+            {"id": "critic_12_faces", "title": "12 Şahsiyet Yüz, Sakal-Ağız & Kavuk/Fes Kalibrasyonu (92+)", "file": "main.js"},
+            {"id": "critic_walk_cycle", "title": "Yürüyüş & Koşu Film Şeridi Biyomekanik İyileştirmesi (92+)", "file": "main.js"},
+            {"id": "critic_34_angle", "title": "3/4 Yan Profil, Burun & Omuz Silüet Kusursuzlaştırma (92+)", "file": "main.js"}
+        ],
         "changelog": [],
         "last_critic": {}
     }
@@ -119,15 +128,18 @@ def call_evren(model, messages, max_tokens=2200, temperature=0.2):
         'Content-Type': 'application/json',
         'Authorization': f'Bearer {EVREN_KEY}'
     }
-    body = json.dumps({
+    payload = {
         'model': model,
         'messages': messages,
         'temperature': temperature,
         'max_tokens': max_tokens
-    }).encode('utf-8')
+    }
+    if model in ('deepseek-v4.1-flash', 'qwen3.8-flash-next'):
+        payload['reasoning_effort'] = 'low'
+    body = json.dumps(payload).encode('utf-8')
     req = urllib.request.Request(EVREN_URL, data=body, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
+        with urllib.request.urlopen(req, timeout=110) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             return data['choices'][0]['message']['content'], None, 0
     except urllib.error.HTTPError as e:
@@ -143,12 +155,11 @@ def call_evren(model, messages, max_tokens=2200, temperature=0.2):
 def extract_json(raw_text):
     if not raw_text:
         return None
-    s = raw_text.strip()
+    s = re.sub(r'<think>.*?</think>', '', raw_text, flags=re.S).strip()
     if '```json' in s:
         s = s.split('```json', 1)[1].split('```', 1)[0].strip()
     elif '```' in s:
         s = s.split('```', 1)[1].split('```', 1)[0].strip()
-    # Try direct parse first, then find outer {...}
     try:
         return json.loads(s)
     except Exception:
@@ -420,9 +431,9 @@ def extract_section(src, target_name):
         if end_pat in lines[i]:
             e_idx = i
             break
-    # Cap length cleanly to avoid token bloat
-    if e_idx - s_idx > 360:
-        e_idx = s_idx + 360
+    # Cap length cleanly to cover full CHARACTERS_DB and makeLekesizMaterial
+    if e_idx - s_idx > 550:
+        e_idx = s_idx + 550
     return '\n'.join(lines[s_idx:e_idx])
 
 def run_builder(critic_qa, previous_failures):
@@ -468,7 +479,7 @@ MEVCUT KOD (`{target_section}`):
         reply, err, wait_s = call_evren(model_name, [
             {'role': 'system', 'content': sys_prompt},
             {'role': 'user', 'content': user_prompt}
-        ], max_tokens=2800, temperature=0.15)
+        ], max_tokens=6000, temperature=0.15)
         if err:
             log(f"Builder ({model_name}) uyarısı: {err}", "UYARI")
             if '429' in err:
@@ -564,6 +575,7 @@ def main():
     st['last_critic'] = critic_qa
     add_changelog(st, "👁️", f"Başlangıç Eleştirmen Puanı: %{best_score}/100 | {critic_qa.get('builder_instruction','')[:80]}")
     save_state(st)
+    sync_to_remote_server()
     log(f"Başlangıç Eleştirmen Puanı: %{best_score}/100 | Kusurlar: {critic_qa.get('worst_characters')}", "ELEŞTİRMEN")
 
     previous_failures = []
