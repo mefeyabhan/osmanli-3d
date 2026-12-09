@@ -23,16 +23,16 @@ const CHARACTERS_DB = {
         backTex: 'models/yavuz_back.jpg',
         realHeight: 1.76,
         imgTop: 34,
-        imgHatBrim: 220,
+        imgHatBrim: 158,
         imgNoseY: 232,
         imgBottom: 1309,
         imgCenterX: 384,
         xScaleFix: 0.96,
-        mouthY: 230,
+        mouthY: 251,
         chinY: 286,
         // Selimî sarık+börk silüeti: yavuz_front.jpg'den ölçülen [dokuPy, yarıGenişlikPx] (tools/evren_fes_goz_report.py raporu + ölçüm)
         turbanCenterPx: 378,
-        turbanProfile: [[36, 10], [40, 23], [46, 32], [52, 37], [58, 40], [64, 42], [70, 43], [76, 44], [82, 48], [88, 54], [94, 60], [100, 63], [106, 66], [112, 70], [118, 72], [124, 74], [130, 76], [136, 76], [142, 76], [148, 76], [154, 73], [160, 70], [164, 68]],
+        turbanProfile: [[36, 10], [40, 23], [46, 32], [52, 37], [58, 40], [64, 42], [70, 43], [76, 44], [82, 48], [88, 54], [94, 60], [100, 63], [106, 66], [112, 70], [118, 72], [124, 74], [130, 76], [136, 76], [142, 76], [148, 76], [154, 72], [158, 66]],
         faceXMin: 326,
         faceXMax: 442,
         headOffsetPx: 205,
@@ -60,13 +60,13 @@ const CHARACTERS_DB = {
         frontTex: 'models/mahmud2_front.jpg',
         backTex: 'models/mahmud2_back.jpg',
         realHeight: 1.74,
-        imgTop: 25,
-        imgHatBrim: 220,
-        imgNoseY: 200,
+        imgTop: 28,
+        imgHatBrim: 162,
+        imgNoseY: 235,
         imgCenterX: 384,
         xScaleFix: 0.95,
-        shoulderDrop: 0.08,
-        mouthY: 230,
+        shoulderDrop: 0.072,
+        mouthY: 254,
         chinY: 288,
         faceXMin: 325,
         faceXMax: 445,
@@ -90,12 +90,12 @@ const CHARACTERS_DB = {
         backTex: 'models/abdulmecid_back.jpg',
         realHeight: 1.72,
         imgTop: 42,
-        imgHatBrim: 220,
+        imgHatBrim: 164,
         imgNoseY: 230,
         imgCenterX: 384,
         xScaleFix: 0.95,
-        shoulderDrop: 0.08,
-        mouthY: 230,
+        shoulderDrop: 0.078,
+        mouthY: 255,
         chinY: 285,
         faceXMin: 325,
         faceXMax: 445,
@@ -104,6 +104,7 @@ const CHARACTERS_DB = {
         speechRate: 0.94,
         hasGlasses: false,
         hasFullBeard: false,
+        fezScale: { heightScale: 0.90, radiusScale: 0.93 },
         bodyMorph: { chestWidth: 0.91, waistDepth: 0.92, bellyWeight: 0.0, headWidth: 0.98, neckWidth: 0.80 },
         lines: [
             "Gülhane Hatt-ı Hümayunu ile tebaamızın canı, malı ve ırzı devletin mutlak teminatı altındadır.",
@@ -119,13 +120,13 @@ const CHARACTERS_DB = {
         frontTex: 'models/abdulaziz_front.jpg',
         backTex: 'models/abdulaziz_back.jpg',
         realHeight: 1.82,
-        imgTop: 25,
-        imgHatBrim: 220,
-        imgNoseY: 200,
+        imgTop: 88,
+        imgHatBrim: 168,
+        imgNoseY: 228,
         imgCenterX: 384,
         xScaleFix: 0.95,
         shoulderDrop: 0.048,
-        mouthY: 230,
+        mouthY: 258,
         chinY: 290,
         faceXMin: 325,
         faceXMax: 445,
@@ -149,13 +150,13 @@ const CHARACTERS_DB = {
         frontTex: 'models/murad5_front.jpg',
         backTex: 'models/murad5_back.jpg',
         realHeight: 1.71,
-        imgTop: 25,
-        imgHatBrim: 220,
-        imgNoseY: 200,
+        imgTop: 92,
+        imgHatBrim: 166,
+        imgNoseY: 226,
         imgCenterX: 384,
         xScaleFix: 0.95,
         shoulderDrop: 0.070,
-        mouthY: 230,
+        mouthY: 245,
         chinY: 278,
         faceXMin: 325,
         faceXMax: 445,
@@ -181,13 +182,12 @@ const CHARACTERS_DB = {
         backTex: 'models/abdulhamid_back.jpg',
         realHeight: 1.68,
         imgTop: 103,
-        imgHatBrim: 220,
-        imgNoseY: 200,
-        yHatBrim3D: 0.72,
+        imgHatBrim: 175,
+        imgNoseY: 242,
+        yHatBrim3D: 0.798,
         imgCenterX: 380,
-        yNoseTip3D: 0.62,
         xScaleFix: 0.93,
-        mouthY: 240,
+        mouthY: 268,
         chinY: 318,
         faceXMin: 338,
         faceXMax: 428,
@@ -213,13 +213,13 @@ const CHARACTERS_DB = {
         backTex: 'models/resat_back.jpg',
         realHeight: 1.72,
         imgTop: 84,
-        imgHatBrim: 220,
-        imgNoseY: 200,
+        imgHatBrim: 173,
+        imgNoseY: 247,
         yHatBrim3D: 0.790,
         yNoseTip3D: 0.722,
         imgCenterX: 384,
         xScaleFix: 0.96,
-        mouthY: 240,
+        mouthY: 266,
         chinY: 365,
         faceXMin: 330,
         faceXMax: 438,
@@ -246,13 +246,13 @@ const CHARACTERS_DB = {
         backTex: 'models/vahdettin_back.jpg',
         realHeight: 1.70,
         imgTop: 104,
-        imgHatBrim: 220,
+        imgHatBrim: 177,
         imgNoseY: 248,
         yHatBrim3D: 0.788,
         yNoseTip3D: 0.726,
         imgCenterX: 384,
         xScaleFix: 0.94,
-        mouthY: 230,
+        mouthY: 272,
         chinY: 316,
         faceXMin: 335,
         faceXMax: 432,
@@ -278,12 +278,12 @@ const CHARACTERS_DB = {
         backTex: 'models/gazi_osman_back.jpg',
         realHeight: 1.75,
         imgTop: 87,
-        imgHatBrim: 220,
-        imgNoseY: 200,
+        imgHatBrim: 174,
+        imgNoseY: 246,
         imgCenterX: 384,
         xScaleFix: 0.96,
         shoulderDrop: 0.058,
-        mouthY: 230,
+        mouthY: 262,
         chinY: 298,
         faceXMin: 330,
         faceXMax: 438,
@@ -307,12 +307,12 @@ const CHARACTERS_DB = {
         backTex: 'models/enver_back.jpg',
         realHeight: 1.71,
         imgTop: 58,
-        imgHatBrim: 220,
-        imgNoseY: 200,
+        imgHatBrim: 145,
+        imgNoseY: 206,
         imgCenterX: 387,
         xScaleFix: 0.95,
         shoulderDrop: 0.062,
-        mouthY: 230,
+        mouthY: 228,
         chinY: 274,
         faceXMin: 340,
         faceXMax: 435,
@@ -337,12 +337,12 @@ const CHARACTERS_DB = {
         backTex: 'models/mustafa_kemal_back.jpg',
         realHeight: 1.74,
         imgTop: 56,
-        imgHatBrim: 220,
-        imgNoseY: 200,
+        imgHatBrim: 146,
+        imgNoseY: 212,
         imgCenterX: 384,
         xScaleFix: 0.95,
-        shoulderDrop: 0.02,
-        mouthY: 230,
+        shoulderDrop: 0.062,
+        mouthY: 236,
         chinY: 268,
         faceXMin: 325,
         faceXMax: 445,
@@ -370,14 +370,14 @@ const CHARACTERS_DB = {
         audioSrc: 'models/suleyman_speech.mp3',
         realHeight: 1.78,
         imgTop: 47,
-        imgHatBrim: 220,
-        imgNoseY: 200,
-        yHatBrim3D: 0.78,
-        yNoseTip3D: 0.62,
+        imgHatBrim: 206,
+        imgNoseY: 278,
+        yHatBrim3D: 0.695,
+        yNoseTip3D: 0.615,
         imgBottom: 1346,
         imgCenterX: 384,
         xScaleFix: 0.60,
-        mouthY: 230,
+        mouthY: 314,
         chinY: 390,
         faceXMin: 320,
         faceXMax: 448,
@@ -867,10 +867,12 @@ function createWireGlasses() {
 // --- Selimî Sarık + Börk: dokunun silüetinden üretilen ayrı LatheGeometry (heykel fes yerine) ---
 function buildSelimiTurbanMesh(charDef, frontTex, backTex, pxPerUnit, uvMaxY, imgTop, imgHatBrim, cx, cz) {
     const xs = charDef.xScaleFix ?? 1.0;
-    const yBrim = 0.805;
+    const yBrim = 0.793;
     const prof = charDef.turbanProfile;
     const pyToY = (py) => uvMaxY - ((py - imgTop) / (imgHatBrim - imgTop)) * (uvMaxY - yBrim);
     const pts = [];
+    // alttan içeri kıvrılan dudak/alın kapanışı (boşluk/kırmızı şerit görünmez)
+    pts.push(new THREE.Vector2(0.055, yBrim + 0.002));
     // alttan yukarı: (yarıçap, y)
     for (let i = prof.length - 1; i >= 0; i--) {
         const [py, hw] = prof[i];
@@ -978,13 +980,13 @@ function createCharacterInstance(charDef, posX, rotY = 0, onReady) {
                 }
 
                 // Düşük/eğimli omuzlu karakterlerde (ör. II. Mahmud, Abdülmecid) yüksek stambouline omuz köşelerini indirerek siyah arka plan silüetini önle
-                if (!charDef.modelSrc && charDef.shoulderDrop && y > 0.36 && y < 0.64) {
+                if (!charDef.modelSrc && charDef.shoulderDrop && y > 0.36 && y < 0.65) {
                     const dxS = Math.abs(x - (-0.02));
-                    if (dxS > 0.068) {
-                        const sx = THREE.MathUtils.smoothstep(dxS, 0.068, 0.18);
-                        const sy = THREE.MathUtils.smoothstep(y, 0.36, 0.48) * (1.0 - THREE.MathUtils.smoothstep(y, 0.59, 0.64));
+                    if (dxS > 0.054) {
+                        const sx = THREE.MathUtils.smoothstep(dxS, 0.054, 0.13);
+                        const sy = THREE.MathUtils.smoothstep(y, 0.36, 0.47) * (1.0 - THREE.MathUtils.smoothstep(y, 0.60, 0.65));
                         const wS = sx * sy;
-                        y -= charDef.shoulderDrop * 1.80 * wS;
+                        y -= charDef.shoulderDrop * 1.95 * wS;
                         x = -0.02 + Math.sign(x - (-0.02)) * (dxS - 0.036 * wS * THREE.MathUtils.smoothstep(y, 0.46, 0.60));
                     }
                 }
@@ -1007,14 +1009,14 @@ function createCharacterInstance(charDef, posX, rotY = 0, onReady) {
                         const scaleX = 1.0 + (headWidth - 1.0) * wHead;
                         x = centerHeadX + (x - centerHeadX) * scaleX;
                     }
-                    // Kalıptaki heykel FES'i kökten yok et: y > 0.805 üstündeki fes geometrisini kafatası kapağına (düz kapak) çökert.
+                    // Kalıptaki heykel FES'i kökten yok et: y > 0.793 üstündeki fes geometrisini kafatası kapağına (düz kapak) çökert.
                     // Sarık + börk ayrı bir LatheGeometry olarak (buildSelimiTurbanMesh) dokunun silüetine birebir göre eklenir.
-                    if (y > 0.805) {
-                        const tc = THREE.MathUtils.smoothstep(y, 0.805, 0.818);
+                    if (y > 0.793) {
+                        const tc = THREE.MathUtils.smoothstep(y, 0.793, 0.806);
                         const k = 1.0 - 0.45 * tc;
                         x = centerHeadX + (x - centerHeadX) * k;
                         z = centerHeadZ + (z - centerHeadZ) * k;
-                        y = THREE.MathUtils.lerp(y, 0.8045, tc);
+                        y = THREE.MathUtils.lerp(y, 0.7925, tc);
                     }
                     // Kaftan eteği ve kürklü omuz heybeti (y: -0.76 .. 0.45)
                     if (y > -0.76 && y < 0.15) {
@@ -1059,7 +1061,7 @@ function createCharacterInstance(charDef, posX, rotY = 0, onReady) {
 
         const pos = geo.attributes.position;
         const uv = new Float32Array(pos.count * 2);
-        const yHatBrim3D = (charDef.headwearType === 'selimi_turban') ? 0.805 : (charDef.yHatBrim3D ?? 0.788);
+        const yHatBrim3D = (charDef.headwearType === 'selimi_turban') ? 0.793 : (charDef.yHatBrim3D ?? 0.788);
         const yNoseTip3D = charDef.yNoseTip3D ?? 0.719;
         const imgNoseY = charDef.imgNoseY ?? null;
         const useDirectLinearUV = false; // Piecewise UV kilitleme: 3D fes (y>=0.805) her zaman fes dokusuna eslenir, alina asla tasmaz

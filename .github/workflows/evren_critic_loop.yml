@@ -7,9 +7,9 @@ on:
         description: 'Max cloud loop runtime in minutes (max ~330)'
         required: false
         default: '310'
-  schedule:
-    # Her 6 saatte bir PC kapalıyken otomatik tur başlatır
-    - cron: '0 */6 * * *'
+  # schedule:
+  #   # Geçici kapalı: canlı yayının onaylanmamış yamalarla ezilmemesi için sadece manuel (workflow_dispatch) çalışır
+  #   - cron: '0 */6 * * *'
 
 permissions:
   contents: write

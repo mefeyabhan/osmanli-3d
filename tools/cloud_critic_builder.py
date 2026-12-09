@@ -90,12 +90,12 @@ def load_state():
         try:
             with open(STATE_FILE, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-                if data.get('mode') == 'cloud_critic_builder' and data.get('v') == 2:
+                if data.get('mode') == 'cloud_critic_builder' and data.get('v') == 3:
                     return data
         except Exception:
             pass
     return {
-        "v": 2,
+        "v": 3,
         "status": "running",
         "mode": "cloud_critic_builder",
         "best_score": 0,
@@ -187,6 +187,9 @@ def validate_main_js():
     bad_urls = re.findall(r'TextureLoader\([^\)]*\)\.load\([\'\"](https?://[^\'\"]+)[\'\"]', src)
     if bad_urls:
         return False, f"Harici texture URL yasak: {bad_urls[0]}"
+    mono_ok, mono_msg = validate_db_monotonic(src)
+    if not mono_ok:
+        return False, mono_msg
     # Node syntax check
     try:
         res = subprocess.run(['node', '--check', 'main.js'], capture_output=True, text=True, timeout=15)
@@ -406,22 +409,25 @@ YANITINI YALNIZCA GEÇERLİ JSON OLARAK VER:
         return None, f"Critic JSON ayrıştırılamadı: {reply[:180]}", 10
 
     score = int(qa.get('overall_score', 0))
-    # Cross-verify with second critic (gemma-4-31b) if primary claims >= MIN_PASS_SCORE
-    if score >= MIN_PASS_SCORE and qa.get('approved'):
-        r2, err2, _ = call_evren(CRITIC_SECONDARY, [{'role': 'user', 'content': [
-            {'type': 'text', 'text': "İkinci görüş denetçisisin. Şu 4 görseli (12 karakter yüz/konuşma/kavuk + yürüyüş film şeridi) acımasızca puanla. Herhangi birinde sakalda ağız, kavuk boşluğu, siyah leke veya bozuk yürüyüş var mı? YALNIZCA JSON: {\"score\": 0-100, \"approved\": true/false, \"issue\": \"...\"}" },
-            {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{_b64(sheets['front'])}"}},
-            {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{_b64(sheets['speak'])}"}},
-            {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{_b64(sheets['walk'])}"}},
-        ]}], max_tokens=400, temperature=0.15)
-        if not err2:
-            qa2 = extract_json(r2)
-            if qa2:
-                s2 = int(qa2.get('score', score))
-                qa['overall_score'] = min(score, s2)
-                if s2 < MIN_PASS_SCORE:
-                    qa['approved'] = False
-                    qa['builder_instruction'] = f"{qa.get('builder_instruction','')} | İkinci Denetçi Notu: {qa2.get('issue','')}"
+    # Always cross-verify with second critic (gemma-4-31b) so a single lazy model cannot pass melted faces
+    r2, err2, _ = call_evren(CRITIC_SECONDARY, [{'role': 'user', 'content': [
+        {'type': 'text', 'text': "İkinci görüş sanat yönetmenisin. Şu 4 görseli (12 karakter yüz/konuşma/kavuk + yürüyüş film şeridi) acımasızca puanla. Herhangi birinde yüz erimesi/kayması, sakalda ağız, kavuk boşluğu, siyah leke veya bozuk yürüyüş var mı? YALNIZCA JSON: {\"score\": 0-100, \"approved\": true/false, \"issue\": \"...\"}" },
+        {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{_b64(sheets['front'])}"}},
+        {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{_b64(sheets['angle'])}"}},
+        {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{_b64(sheets['speak'])}"}},
+        {'type': 'image_url', 'image_url': {'url': f"data:image/png;base64,{_b64(sheets['walk'])}"}},
+    ]}], max_tokens=500, temperature=0.15)
+    if not err2:
+        qa2 = extract_json(r2)
+        if qa2:
+            s2 = int(qa2.get('score', score))
+            qa['overall_score'] = min(score, s2)
+            if s2 < MIN_PASS_SCORE or not qa2.get('approved', False):
+                qa['approved'] = False
+                if qa2.get('issue'):
+                    qa['builder_instruction'] = f"{qa.get('builder_instruction','')} | İkinci Denetçi ({s2}/100): {qa2.get('issue','')}"
+    elif score >= MIN_PASS_SCORE:
+        qa['approved'] = False
 
     return qa, None, 0
 
@@ -464,8 +470,48 @@ DB_BOUNDS = {
     'xScaleFix': (0.55, 1.15),
 }
 
+MAX_DELTA = {
+    'imgTop': 10,
+    'imgHatBrim': 10,
+    'imgNoseY': 10,
+    'mouthY': 10,
+    'chinY': 10,
+    'yHatBrim3D': 0.012,
+    'yNoseTip3D': 0.012,
+    'shoulderDrop': 0.015,
+    'xScaleFix': 0.04,
+}
+
+PIXEL_FIELDS = {'imgTop', 'imgHatBrim', 'imgNoseY', 'mouthY', 'chinY'}
+
+def validate_db_monotonic(js_text):
+    """Rejects inverted or melted CHARACTERS_DB vertical coordinate ordering."""
+    db_m = re.search(r'const CHARACTERS_DB\s*=\s*\{(.*?)\n\};', js_text, re.S)
+    if not db_m:
+        return False, "CHARACTERS_DB bulunamadı!"
+    entries = re.findall(r'^\s*(\w+)\s*:\s*\{(.*?)\n\s*\}', db_m.group(1), re.S | re.M)
+    if len(entries) < 12:
+        return False, f"CHARACTERS_DB eksik karakter: {len(entries)}"
+    for cid, body in entries:
+        vals = {}
+        for k in ('imgTop', 'imgHatBrim', 'imgNoseY', 'mouthY', 'chinY', 'yHatBrim3D', 'yNoseTip3D'):
+            mm = re.search(rf'\b{k}\s*:\s*([-+]?\d+(?:\.\d+)?)', body)
+            if mm:
+                vals[k] = float(mm.group(1))
+        if 'imgTop' in vals and 'imgHatBrim' in vals and vals['imgTop'] + 28 > vals['imgHatBrim']:
+            return False, f"Anatomi kuralı ihlali ({cid}): imgTop ({vals['imgTop']}) + 28 > imgHatBrim ({vals['imgHatBrim']})"
+        if 'imgHatBrim' in vals and 'imgNoseY' in vals and vals['imgHatBrim'] + 32 > vals['imgNoseY']:
+            return False, f"Anatomi kuralı ihlali ({cid}): imgHatBrim ({vals['imgHatBrim']}) + 32 > imgNoseY ({vals['imgNoseY']})"
+        if 'imgNoseY' in vals and 'mouthY' in vals and vals['imgNoseY'] + 12 > vals['mouthY']:
+            return False, f"Anatomi kuralı ihlali ({cid}): imgNoseY ({vals['imgNoseY']}) + 12 > mouthY ({vals['mouthY']})"
+        if 'mouthY' in vals and 'chinY' in vals and vals['mouthY'] + 14 > vals['chinY']:
+            return False, f"Anatomi kuralı ihlali ({cid}): mouthY ({vals['mouthY']}) + 14 > chinY ({vals['chinY']})"
+        if 'yHatBrim3D' in vals and 'yNoseTip3D' in vals and vals['yHatBrim3D'] < vals['yNoseTip3D'] + 0.045:
+            return False, f"3D anatomi ihlali ({cid}): yHatBrim3D ({vals['yHatBrim3D']}) < yNoseTip3D ({vals['yNoseTip3D']}) + 0.045"
+    return True, "OK"
+
 def apply_db_updates(js_text, db_updates):
-    """Applies numeric CHARACTERS_DB field updates reliably with strict physical range validation."""
+    """Applies numeric CHARACTERS_DB field updates reliably with strict physical range, step-delta, and monotonic guards."""
     db_m = re.search(r'(const CHARACTERS_DB\s*=\s*\{)(.*?)(\n\};)', js_text, re.S)
     if not db_m:
         return js_text, False
@@ -482,18 +528,32 @@ def apply_db_updates(js_text, db_updates):
             if not isinstance(v, (int, float)) or k not in DB_BOUNDS:
                 continue
             lo, hi = DB_BOUNDS[k]
-            if not (lo <= float(v) <= hi):
+            fv = float(v)
+            if not (lo <= fv <= hi):
                 log(f"Halüsinasyon sınır dışı değer reddedildi: {cid}.{k}={v} (beklenen {lo}..{hi})", "UYARI")
                 continue
-            if re.search(rf'\b{re.escape(k)}\s*:', block):
-                block = re.sub(rf'(\b{re.escape(k)}\s*:\s*)([^\n,]+)', rf'\g<1>{v}', block, count=1)
+            existing_m = re.search(rf'(\b{re.escape(k)}\s*:\s*)([-+]?\d+(?:\.\d+)?)', block)
+            if existing_m:
+                old_val = float(existing_m.group(2))
+                md = MAX_DELTA.get(k, 10)
+                if abs(fv - old_val) > md:
+                    fv = old_val + (md if fv > old_val else -md)
+                fv = max(lo, min(hi, fv))
+                fmt_v = int(round(fv)) if k in PIXEL_FIELDS else round(fv, 4)
+                block = block[:existing_m.start(2)] + str(fmt_v) + block[existing_m.end(2):]
             else:
-                block = re.sub(r'(\bimgCenterX\s*:\s*[^\n,]+\s*,)', rf'\g<1>\n        {k}: {v},', block, count=1)
+                fmt_v = int(round(fv)) if k in PIXEL_FIELDS else round(fv, 4)
+                block = re.sub(r'(\bimgCenterX\s*:\s*[^\n,]+\s*,)', rf'\g<1>\n        {k}: {fmt_v},', block, count=1)
             changed = True
         db_body = db_body[:cm.start(2)] + block + db_body[cm.end(2):]
     if not changed:
         return js_text, False
-    return js_text[:db_m.start(2)] + db_body + js_text[db_m.end(2):], True
+    updated_js = js_text[:db_m.start(2)] + db_body + js_text[db_m.end(2):]
+    mono_ok, mono_msg = validate_db_monotonic(updated_js)
+    if not mono_ok:
+        log(f"Anatomi kuralı reddi: {mono_msg}", "RED")
+        return js_text, False
+    return updated_js, True
 
 def run_builder(critic_qa, previous_failures):
     with open('main.js', 'r', encoding='utf-8') as f:
@@ -747,13 +807,9 @@ def main():
             continue
 
         new_score = int(new_qa.get('overall_score', 0))
-        old_worst_ids = {w.get('id') for w in critic_qa.get('worst_characters', []) if isinstance(w, dict)}
-        new_worst_ids = {w.get('id') for w in new_qa.get('worst_characters', []) if isinstance(w, dict)}
-        improved_walk = int(new_qa.get('walk_score', 0)) > int(critic_qa.get('walk_score', 0))
-        resolved_any = len(old_worst_ids - new_worst_ids) > 0
         log(f"Tur {it} ({model_used}) Sonucu: Eski %{best_score} -> Yeni %{new_score}/100 | Not: {new_qa.get('builder_instruction','')[:80]}", "SONUÇ")
 
-        if new_score > best_score or (new_score >= best_score and (len(new_qa.get('worst_characters', [])) < len(critic_qa.get('worst_characters', [])) or resolved_any or improved_walk)):
+        if new_score >= best_score + 3:
             best_score = new_score
             critic_qa = new_qa
             ver = bump_index_version()
