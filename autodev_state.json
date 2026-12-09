@@ -3,7 +3,7 @@
   "status": "running",
   "mode": "cloud_critic_builder",
   "best_score": 68,
-  "iteration": 1,
+  "iteration": 2,
   "active_task_index": 0,
   "completed_tasks": [],
   "roadmap": [
@@ -33,6 +33,21 @@
       "time": "10:21:04",
       "icon": "✅",
       "text": "Tur 1 (qwen3-vl-30b): %68/100 (v25) — Hepsi için: mouthY = 0.88, imgNoseY = 0.72, imgHatBrim = 0.15, imgTop "
+    },
+    {
+      "time": "11:28:13",
+      "icon": "🚨",
+      "text": "KULLANICI UYARISI İLETİLDİ: Şapka krizi (Yavuz kavuk altı kırmızı şerit, Abdülmecid fes & yaka siyah üçgeni) acil öncelik!"
+    },
+    {
+      "time": "11:30:26",
+      "icon": "👁️",
+      "text": "Başlangıç Eleştirmen Puanı: %68/100 | imgHatBrim değerlerini tüm karakterler için 110'dan 130'a, imgTop değerlerini 15"
+    },
+    {
+      "time": "11:36:52",
+      "icon": "✅",
+      "text": "Tur 2 (qwen3-vl-30b): %68/100 (v26) — imgHatBrim: yavuz için 110'dan 125'e, abdulmecid için 110'dan 120'e; m"
     }
   ],
   "last_critic": {
@@ -40,26 +55,30 @@
     "approved": false,
     "worst_characters": [
       {
-        "id": "resat",
-        "defect": "Konuşma anında ağız beyaz sakalın üzerinde açılıyor, mouthY değeri yukarı çekilmeli"
+        "id": "yavuz",
+        "defect": "Kavuğun alt kenarında alına yakın ince kırmızı boşluk/çizgi var, imgHatBrim 110'dan 125'e çıkarılmalı"
       },
       {
-        "id": "yavuz",
-        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var"
+        "id": "abdulmecid",
+        "defect": "Fes üstündeki sorguç tüyü tepeden kırpılmış ve omuzda siyah arka plan üçgeni var, fezScale 1.05'e, shoulderDrop 0.08'e ayarlanmalı"
+      },
+      {
+        "id": "resat",
+        "defect": "Konuşma anında ağız beyaz sakalın altında açılıyor, mouthY 215'ten 230'a çıkarılmalı"
       },
       {
         "id": "mahmud2",
-        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var"
+        "defect": "Omuz arkasında siyah arka plan üçgeni var, shoulderDrop 0.08'e ayarlanmalı"
       },
       {
-        "id": "abdulhamid",
-        "defect": "Kavuğun alt kenarında alına yakın ince boşluk ve kırmızı çizgi var"
+        "id": "mustafa_kemal",
+        "defect": "Omuz arkasında siyah arka plan üçgeni var, shoulderDrop 0.08'e ayarlanmalı"
       }
     ],
     "walk_score": 62,
-    "walk_defect": "Yürüyüş sırasında bacak ve omuz hareketleri robotik, ayak kayması ve poligon kırılması var",
+    "walk_defect": "Yürüyüş sırasında bacak ve omuz eklemi robot gibi donuk, ayak kayması var, vertex shader düzeltmeli",
     "next_fix_target": "CHARACTERS_DB",
-    "builder_instruction": "Hepsi için: mouthY = 0.88, imgNoseY = 0.72, imgHatBrim = 0.15, imgTop = 0.92, yHatBrim3D = 0.08, yNoseTip3D = 0.05, shoulderDrop = 0.03. Yavuz, Mahmud2 ve Abdulhamid için: yHatBrim3D = 0.12, yNoseTip3D = 0.07. Yavuz için: turbanProfile = 0.04. Resat için: mouthY = 0.90. Tüm karakterler için: yHatBrim3D = 0.10, yNoseTip3D = 0.06, shoulderDrop = 0.04."
+    "builder_instruction": "imgHatBrim: yavuz için 110'dan 125'e, abdulmecid için 110'dan 120'e; mouthY: resat için 215'ten 230'a; shoulderDrop: abdulmecid, mahmud2, mustafa_kemal için 0.08'e; fezScale: abdulmecid için 1.05'e ayarla"
   },
-  "last_update": 1796811664.9546845
+  "last_update": 1796816212.763095
 }
